@@ -14,6 +14,11 @@ def test_default_profile_values():
     assert (p.receiver.edge_fraction, p.receiver.dc_mask_khz, p.receiver.spurs_khz) == (0.11, 45.0, [])
     assert (p.calibration.t_hot_k, p.calibration.t_cold_k) == (270.0, 15.0)
     assert "horn_rsp1b_patiala" in bundled_profiles()
+    # every source note refers to an existing field
+    for key in p.sources:
+        table, field = key.split(".")
+        assert field in getattr(p, table).model_fields_set | set(type(getattr(p, table)).model_fields), key
+    assert "estimate" in p.sources["calibration.t_hot_k"].lower()
 
 
 def test_flag_registry_covers_spec_list():

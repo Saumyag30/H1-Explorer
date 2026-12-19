@@ -34,3 +34,16 @@ cold_method = "high-latitude sky"
 patterns = [
   '(?P<prefix>[^_]+)_(?P<el>\d+(?:\.\d+)?)deg_(?P<az>\d+(?:\.\d+)?)degNorth_(?P<text>.*?)\.(?P<d>\d{4}-\d\d-\d\d)T(?P<h>\d\d)_(?P<m>\d\d)_(?P<s>\d\d)_(?P<ms>\d+)\.sdriq$',
 ]
+
+# Source notes shown next to each value in the UI (spec 01 section 4). Key = table.field.
+[sources]
+"site.lat_deg" = "As given by the observer: 30 deg 21' 12.0\" N (exact conversion)."
+"site.lon_deg" = "As given by the observer: 76 deg 22' 14.8\" E (exact conversion)."
+"site.height_m" = "Observer's estimate, about 250 m; a 100 m error changes nothing measurable."
+"antenna.hpbw_deg" = "Measured range about 19-21 deg; to be replaced by the Sun drift-scan result."
+"antenna.pointing_error_deg" = "Assumed 1-sigma pointing error used in error propagation (run_analysis.py default)."
+"receiver.edge_fraction" = "Fraction of band dropped at each end; verified at 2.4 MS/s only."
+"receiver.dc_mask_khz" = "From the Observation2 diagnostic (DC structure about +-45 kHz)."
+"receiver.spurs_khz" = "Empty by default; Observation2 needed [[760, 860]], Observation3 did not."
+"calibration.t_hot_k" = "Estimate, not measured: 0.9 x 295 K ground + 0.1 x 10 K reflected sky."
+"calibration.t_cold_k" = "Estimate, not measured: CMB 2.7 + continuum about 1 + atmosphere about 2.6 + spillover 5-10 K."

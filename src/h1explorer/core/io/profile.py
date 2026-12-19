@@ -54,6 +54,7 @@ class InstrumentProfile(BaseModel):
     receiver: Receiver
     calibration: CalibrationDefaults
     filenames: Filenames
+    sources: dict[str, str] = Field(default_factory=dict)   # "table.field" -> source note
 
 
 def load_profile(path: str | Path) -> InstrumentProfile:
