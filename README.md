@@ -2,7 +2,7 @@
 
 An interactive, step-by-step app for analysing 21 cm neutral-hydrogen (H I) observations from small radio telescopes: from raw IQ recordings to calibrated H I spectra and the rotation curve of the Milky Way.
 
-Status: **specification stage. No code yet.**
+Status: **M0 (foundation) in progress.** Core file reading, constants, flags and the step graph exist; processing steps come in later milestones.
 
 Planned workflow:
 1. Choose a session of observations and check each file (header, roles, flags).
