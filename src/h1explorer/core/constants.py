@@ -20,6 +20,13 @@ GALACTIC_CONSTANTS: dict[str, tuple[float, float]] = {
     "eilers19": (8.122, 229.0),    # Eilers et al. (2019)
 }
 
+GALACTIC_CONSTANT_SOURCES: dict[str, str] = {
+    "clemens85": "Clemens (1985) Table 3, IAU 1985 values",
+    "clemens85_10": "Clemens (1985) Table 3, first column",
+    "reid19": "Reid et al. (2019), fit A5",
+    "eilers19": "Eilers et al. (2019)",
+}
+
 # Kinematic LSR (LSRK): 20 km/s toward RA 18h, Dec +30 deg (B1900).
 # J2000: 18h03m50.25s +30d00m16.8s, i.e. (l, b) = (56.16, +22.76) deg.
 V_SUN_LSRK = 20.0  # km/s

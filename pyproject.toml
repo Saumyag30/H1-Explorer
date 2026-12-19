@@ -29,7 +29,7 @@ h1explorer = "h1explorer.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-h1explorer = ["data/profiles/*.toml"]
+h1explorer = ["data/profiles/*.toml", "web/*", "web/assets/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

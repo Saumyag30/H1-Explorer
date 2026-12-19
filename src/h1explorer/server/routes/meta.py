@@ -10,6 +10,7 @@ from astropy.coordinates import CartesianRepresentation, SkyCoord
 from fastapi import APIRouter, Query, Request
 
 from h1explorer import __version__
+from h1explorer.core.constants import GALACTIC_CONSTANTS, GALACTIC_CONSTANT_SOURCES
 from h1explorer.core.coords import iers_last_mjd
 from h1explorer.core.io.profile import bundled_profiles, load_profile
 from h1explorer.core.io.scan import READERS
@@ -31,7 +32,9 @@ def galactic_to_icrs_matrix() -> list[list[float]]:
 @router.get("/health")
 def health():
     return {"version": __version__, "offline": True, "iers_last_mjd": iers_last_mjd(),
-            "galactic_to_icrs": galactic_to_icrs_matrix(), "readers": sorted(READERS)}
+            "galactic_to_icrs": galactic_to_icrs_matrix(), "readers": sorted(READERS),
+            "constants": [{"key": k, "r0_kpc": v[0], "v0_kms": v[1], "source": GALACTIC_CONSTANT_SOURCES[k]}
+                          for k, v in GALACTIC_CONSTANTS.items()]}
 
 
 @router.get("/profiles")

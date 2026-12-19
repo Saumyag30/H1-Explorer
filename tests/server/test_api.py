@@ -63,6 +63,18 @@ def test_health_matrix_maps_galactic_centre(client):
     assert np.allclose(m @ m.T, np.eye(3), atol=1e-12)
 
 
+def test_health_lists_constants(client):
+    c = {x["key"]: x for x in client.get("/api/health", headers=H).json()["constants"]}
+    assert (c["clemens85"]["r0_kpc"], c["clemens85"]["v0_kms"]) == (8.5, 220.0) and "Reid" in c["reid19"]["source"]
+
+
+def test_static_ui_is_served_without_token(tmp_path):
+    (tmp_path / "index.html").write_text("<html>ok</html>")
+    c = TestClient(create_app(TOKEN, tmp_path))
+    assert c.get("/").status_code == 200 and "ok" in c.get("/").text
+    assert c.get("/api/health").status_code == 401           # the API still needs the token
+
+
 def test_no_session_is_409(client):
     r = client.get("/api/files", headers=H)
     assert r.status_code == 409 and r.json()["error_code"] == "NO_SESSION"

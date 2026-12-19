@@ -21,3 +21,11 @@ Start with [docs/spec/00_overview.md](docs/spec/00_overview.md). One file per mo
 
 ## Licence
 MIT, see [LICENSE](LICENSE). Bundled third-party data will keep their own licences (listed in THIRD_PARTY.md when added).
+
+## Running (development)
+```
+python -m pip install -e ".[dev]"
+cd frontend && npm ci && npm run build && cd ..
+h1explorer            # starts the local server and opens the browser
+```
+`npm run build` writes the UI into `src/h1explorer/web/`. Node is only needed to build it.
