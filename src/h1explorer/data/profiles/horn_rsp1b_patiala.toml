@@ -1,0 +1,36 @@
+# Instrument profile: horn + SDRplay RSP1B, Patiala (spec 01 section 4).
+[profile]
+name = "Horn + RSP1B, Patiala"
+
+[site]
+# 30 deg 21' 12.0" N, 76 deg 22' 14.8" E, height about 250 m (as given by the observer;
+# exact conversion of the sexagesimal values, see REVIEW_AND_CONSTANTS.md)
+lat_deg = 30.353333333333335
+lon_deg = 76.37077777777778
+height_m = 250
+
+[antenna]
+kind = "pyramidal horn 750 x 600 mm"
+hpbw_deg = 20.0                  # measured range about 19-21; replace by the drift-scan result
+beam_shape = "gaussian"
+pointing_offset_alt_deg = 0.0    # from the Sun drift scan when available
+pointing_offset_az_deg = 0.0
+pointing_error_deg = 2.0         # 1-sigma, used in error propagation
+
+[receiver]
+mode = "zero-IF"                 # zero-IF means a DC spike at the centre frequency
+reader = "sdriq"
+edge_fraction = 0.11             # verified at 2.4 MS/s only
+dc_mask_khz = 45.0               # from the Observation2 diagnostic
+spurs_khz = []                   # e.g. [[760, 860]] for Observation2; off by default
+
+[calibration]
+t_hot_k = 270.0                  # ground; estimate: 0.9 x 295 K + 0.1 x 10 K
+t_cold_k = 15.0                  # high-latitude sky incl. CMB, continuum, atmosphere, spillover; estimate
+hot_method = "ground"
+cold_method = "high-latitude sky"
+
+[filenames]
+patterns = [
+  '(?P<prefix>[^_]+)_(?P<el>\d+(?:\.\d+)?)deg_(?P<az>\d+(?:\.\d+)?)degNorth_(?P<text>.*?)\.(?P<d>\d{4}-\d\d-\d\d)T(?P<h>\d\d)_(?P<m>\d\d)_(?P<s>\d\d)_(?P<ms>\d+)\.sdriq$',
+]
