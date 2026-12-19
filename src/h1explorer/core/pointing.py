@@ -31,7 +31,6 @@ class PointingSettings(BaseModel):
     pointing_offset_az_deg: float | None = Field(
         None, description="Horn mechanical offset in azimuth, added to the nominal angle. None = profile value.")
     track_during_file: bool = Field(False, description="Also compute l, b along the recording (drift).")
-    r0_kpc: float = Field(8.5, gt=0, description="R0 used for the tangent-point check only.")
 
 
 class PointingResult(BaseModel):
@@ -51,7 +50,8 @@ class PointingResult(BaseModel):
 
 
 def compute_pointing(entry: FileEntry, profile: InstrumentProfile,
-                     settings: PointingSettings | None = None) -> PointingResult:
+                     settings: PointingSettings | None = None, r0_kpc: float = 8.5) -> PointingResult:
+    """r0_kpc: R0 of the chosen constants set, used only for the tangent-point check."""
     s = settings or PointingSettings()
     if entry.alt_deg is None or entry.az_deg is None:
         raise ValueError(f"{entry.path}: alt/az unknown; set them by hand first")
@@ -62,7 +62,7 @@ def compute_pointing(entry: FileEntry, profile: InstrumentProfile,
     coord = pointing_to_sky(entry.alt_deg, entry.az_deg, t_mid, loc, off_alt, off_az)
     summ = sky_summary(coord, t_mid, loc, entry.alt_deg + off_alt)
     lsr = lsr_correction(coord, t_mid, loc, s.lsr_frame)
-    tan = sky.tangent_range(summ["l_deg"], s.r0_kpc)
+    tan = sky.tangent_range(summ["l_deg"], r0_kpc)
     fp = sky.beam_footprint(coord, profile.antenna.hpbw_deg)
     bod = sky.bodies(t_mid, loc)
     track = None
@@ -78,10 +78,18 @@ def compute_pointing(entry: FileEntry, profile: InstrumentProfile,
     for name, code in (("sun", "SUN_IN_BEAM"), ("moon", "MOON_IN_BEAM")):
         sep = sky.body_separation_deg(entry.alt_deg + off_alt, entry.az_deg + off_az, bod[name])
         bod[name]["separation_deg"] = sep
-        # spec 04: flagged when the separation is less than the HPBW
-        if sep < profile.antenna.hpbw_deg and bod[name]["alt_deg"] > 0:
-            flags.append(make_flag(code, f"{name} is {sep:.1f} deg from the pointing (HPBW {profile.antenna.hpbw_deg:g} deg)",
-                                   target=fid, data={"separation_deg": sep}))
+        hp = profile.antenna.hpbw_deg
+        # Gaussian-beam estimate of the relative gain toward the body: exp(-4 ln2 (theta/HPBW)^2).
+        # The real horn pattern differs (sidelobes), so this is an indication only.
+        rel_db = float(10 * np.log10(np.exp(-4 * np.log(2) * (sep / hp) ** 2)))
+        bod[name]["gaussian_rel_gain_db"] = rel_db
+        # spec 04: flagged when the separation is less than the HPBW (twice the half-power radius), above the horizon
+        if sep < hp and bod[name]["alt_deg"] > 0:
+            where = "inside" if sep < hp / 2 else "outside"
+            flags.append(make_flag(
+                code, f"{name} is {sep:.1f} deg from the pointing, {where} the half-power radius of {hp / 2:g} deg "
+                      f"(Gaussian-beam estimate {rel_db:.1f} dB)",
+                target=fid, data={"separation_deg": sep, "gaussian_rel_gain_db": rel_db, "inside_half_power": sep < hp / 2}))
     b = summ["b_deg"]
     if entry.role == "sky" and abs(b) > OFF_PLANE_B_DEG:
         flags.append(make_flag("OFF_PLANE", f"b = {b:.1f} deg", target=fid))

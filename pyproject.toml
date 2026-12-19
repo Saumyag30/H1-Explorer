@@ -15,10 +15,15 @@ dependencies = [
     "astropy",
     "astropy-iers-data",
     "pydantic>=2",
+    "fastapi",
+    "uvicorn",
 ]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "httpx"]
+
+[project.scripts]
+h1explorer = "h1explorer.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

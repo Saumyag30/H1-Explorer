@@ -118,7 +118,9 @@ def test_sun_in_beam_flag():
     iso = (t - 33 * u.s).isot
     r = compute_pointing(entry(sun["alt_deg"], sun["az_deg"], iso), PROFILE)
     assert "SUN_IN_BEAM" in {f.code for f in r.flags}
-    assert r.bodies["sun"]["separation_deg"] < 1.0
+    assert r.bodies["sun"]["separation_deg"] < 1.0 and r.bodies["sun"]["gaussian_rel_gain_db"] > -0.1
+    f = next(f for f in r.flags if f.code == "SUN_IN_BEAM")
+    assert f.data["inside_half_power"] is True
 
 
 def test_unknown_altaz_raises():

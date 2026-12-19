@@ -60,6 +60,15 @@ def galactic_plane_altaz(time: Time, location: EarthLocation, n: int = 360) -> d
     return dict(l_deg=l.tolist(), alt_deg=aa.alt.deg.tolist(), az_deg=aa.az.deg.tolist())
 
 
+def horizon_galactic(time: Time, location: EarthLocation, n: int = 180) -> dict:
+    """The local horizon (alt = 0, az = 0..360) as Galactic l, b at `time`, so the sky views can dim what is below it."""
+    az = np.linspace(0.0, 360.0, n, endpoint=False)
+    aa = SkyCoord(alt=np.zeros(n) * u.deg, az=az * u.deg,
+                  frame=AltAz(obstime=time, location=location, pressure=0 * u.hPa))
+    g = aa.transform_to(ICRS()).galactic
+    return dict(az_deg=az.tolist(), l_deg=g.l.deg.tolist(), b_deg=g.b.deg.tolist())
+
+
 def tangent_range(l_deg: float, r0_kpc: float) -> dict:
     """Whether the tangent-point method applies (0 < l < 90 or 270 < l < 360) and R_t = R0 |sin l|."""
     l = l_deg % 360.0
