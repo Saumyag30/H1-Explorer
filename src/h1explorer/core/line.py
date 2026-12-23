@@ -19,9 +19,11 @@ from h1explorer.core.models import Flag
 N_H_PER_K_KMS = 1.823e18      # cm^-2 per K km/s, optically thin (Dickey & Lockman 1990)
 
 # l range (deg) -> (emission v_LSR range, verified). Spec 05 section 3; the last two rows are placeholders.
+# The second row starts at 83, not 90: outer_rotation_v2.ipynb uses this range for all its pointings, l = 83-138. Near l = 90 the
+# terminal velocity is within a few km/s of zero, so nothing is expected far above it.
 _EMISSION_BY_QUADRANT = (
-    ((0.0, 90.0), (-150.0, 200.0), True),
-    ((90.0, 180.0), (-150.0, 35.0), True),
+    ((0.0, 83.0), (-150.0, 200.0), True),
+    ((83.0, 180.0), (-150.0, 35.0), True),
     ((180.0, 270.0), (-50.0, 150.0), False),
     ((270.0, 360.0), (-200.0, 150.0), False),
 )

@@ -1,13 +1,14 @@
-"""Hot/cold calibration (spec 03). Port of smooth_gain, interpolate_over, make_calibration and calibrate from
-hi_rotation.py and of cell 6 of rotationNew_v3.ipynb.
+"""Hot/cold calibration (spec 03). Port of cell 6 of observation3/outer_rotation_v2.ipynb, with interpolate_over and
+the optional DC fill from rotationNew_v3.ipynb.
 
     G(f)    = (P_hot - P_cold) / (T_hot - T_cold)
     T_rx(f) = P_cold / G - T_cold          (receiver + spillover; not T_sys)
     T(f)    = P_on / G - T_rx
 
-Where the spec and the v3 notebook differ, the notebook (the tested reference) is followed and the difference
-is listed in the PR: the DC region is filled in the calibrated *sky* spectrum (not in the loads), and the
-local H I of the cold field is interpolated on the ratio cold / smoothed hot.
+The masked DC and spur channels must stay out of the gain smoothing: its window is about 70 kHz (15 km/s) wide, so a
+DC spike would leak well past the DC mask, into the baseline window. With the spectra setting dc_mode = "interpolate"
+the DC channels are not masked; they are then smoothed through and filled in the calibrated sky spectrum, as v3 did.
+The local H I of the cold field is interpolated on the ratio cold / smoothed hot.
 """
 
 from __future__ import annotations
@@ -37,7 +38,8 @@ class CalibrationSettings(BaseModel):
     remove_cold_hi: bool = Field(True, title="Remove H I from cold sky", description="Interpolate the cold field's own local H I out of the cold reference.")
     cold_hi_mask_kms: float = Field(40.0, gt=0, title="Cold sky H I range (km/s)", description="|v_LSR| range of the cold field treated as local H I, km/s.")
     cold_hi_interp_order: int = Field(3, ge=0, le=5, title="Cold sky fill order", description="Polynomial order across that gap, applied to cold / smoothed hot.")
-    dc_fill: Literal["linear", "none"] = Field("linear", title="DC fill", description="linear: fill the DC region of each calibrated sky spectrum with a straight line from its neighbours. none: leave it.")
+    cold_hi_pad_kms: float = Field(60.0, gt=0, title="Cold sky fill margin (km/s)", description="Channels this far on each side of that gap set the polynomial (Observation3 v2 notebook: 60; Observation2 v3 notebook: 80).")
+    dc_fill: Literal["linear", "none"] = Field("linear", title="DC fill", description="Only used when the spectra setting DC handling is interpolate. linear: fill the DC region of each calibrated sky spectrum with a straight line from its neighbours. none: leave it.")
 
 
 def smooth_channels(freqs: np.ndarray, width_hz: float) -> int:
@@ -76,7 +78,7 @@ def interpolate_over(x: np.ndarray, y: np.ndarray, bad: np.ndarray, order: int =
 @dataclass
 class Calibration:
     freqs: np.ndarray
-    valid: np.ndarray            # channels the calibration is defined on (band edges removed)
+    valid: np.ndarray            # channels the calibration is defined on
     gain: np.ndarray             # power per kelvin; NaN where invalid or not positive
     t_rx: np.ndarray             # K
     hot_smooth: np.ndarray
@@ -99,7 +101,7 @@ def calibrate_loads(freqs: np.ndarray, p_hot: np.ndarray, p_cold: np.ndarray, va
                     profile_temps: tuple[float, float] | None = (270.0, 15.0)) -> Calibration:
     """Gain and receiver temperature from the two loads (spec 03 section 2, steps 1-4).
 
-    valid: usable-band mask from the edge mask only (the DC channels stay in: the notebook smooths through them).
+    valid: channels that may enter the smoothing: inside the band edges and outside the DC and spur masks.
     cold_vlsr: v_LSR of every channel for the cold file (radio velocity + that file's LSR correction).
     profile_temps: the (T_hot, T_cold) estimates in the profile, to decide LOAD_TEMPS_ASSUMED; None = never warn."""
     width_hz = s.gain_smoothing_khz * 1e3
@@ -112,7 +114,8 @@ def calibrate_loads(freqs: np.ndarray, p_hot: np.ndarray, p_cold: np.ndarray, va
         hi_bad = valid & (np.abs(cold_vlsr) < s.cold_hi_mask_kms)
         sel = valid & np.isfinite(ratio)
         ratio_f = ratio.copy()
-        ratio_f[sel] = interpolate_over(freqs[sel], ratio[sel], hi_bad[sel], order=s.cold_hi_interp_order)
+        ratio_f[sel] = interpolate_over(freqs[sel], ratio[sel], hi_bad[sel], order=s.cold_hi_interp_order,
+                                        pad=s.cold_hi_pad_kms / C_KMS * F0_HZ)
         cold_ref = np.where(valid, ratio_f * hot_s, cold_ref)
     cold_s = smooth_spectrum(freqs, cold_ref, valid, width_hz, s.gain_smoothing_order)
 

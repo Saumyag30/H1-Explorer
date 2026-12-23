@@ -13,11 +13,12 @@ Module: `core/calibration.py`. Port of `smooth_gain`, `interpolate_over`, `remov
 | remove_cold_hi | true | Interpolate the cold field's own local H I out of the cold reference |
 | cold_hi_mask_kms | 40 | abs(v_LSR) range treated as local H I in the cold field |
 | cold_hi_interp_order | 3 | Polynomial order across that gap, after dividing out the bandpass |
-| dc_fill | "linear" | How the DC region is filled in the loads before smoothing (v3 notebook: straight line from neighbours) |
+| cold_hi_pad_kms | 60 | Channels this far on each side of the gap set the polynomial (Observation3 v2: 60; Observation2 v3: 80) |
+| dc_fill | "linear" | Only with spectra dc_mode = interpolate: the DC region of the calibrated sky spectrum is filled with a straight line (v3 notebook) |
 
 ## 2. Steps and formulas (show each formula in the UI)
 1. Cold-field line removal: divide cold by smoothed hot (bandpass shape), interpolate the ratio across |v_LSR(cold)| < cold_hi_mask_kms with a polynomial, multiply back. Needs the cold file's LSR correction from 04.
-2. Smooth hot and (cleaned) cold over gain_smoothing_khz on usable channels.
+2. Smooth hot and (cleaned) cold over gain_smoothing_khz on usable channels: band edges, DC mask and spur masks left out (Observation3 v2 notebook). Smoothing through the DC spike spreads it over about 35 kHz on each side.
 3. Gain: G(f) = (P_hot - P_cold) / (T_hot - T_cold). Channels with G <= 0 become unusable, flag GAIN_NONPOSITIVE with count.
 4. Receiver (+ spillover) temperature: T_rx(f) = P_cold / G - T_cold. Note in the UI: this is not T_sys.
 5. Sky: T(f) = P_on / G - T_rx. Includes continuum, atmosphere and spillover; the baseline (05) removes them.

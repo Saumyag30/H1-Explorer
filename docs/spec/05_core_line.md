@@ -25,8 +25,8 @@ Modules: `core/line.py`, `core/components.py`
 ## 3. Default emission range by quadrant
 | l range | emission_vrange_kms | Source |
 | --- | --- | --- |
-| 0-90 | (-150, +200) | `hi_rotation.subtract_baseline` default (outer arms at high l to terminal velocity + 30) |
-| 90-180 | (-150, +35) | obs3 v2 EMISSION_VRANGE |
+| 0-83 | (-150, +200) | `hi_rotation.subtract_baseline` default (outer arms at high l to terminal velocity + 30) |
+| 83-180 | (-150, +35) | obs3 v2 EMISSION_VRANGE (used there for l = 83-138); components are searched in (-160, +40), its FIT_VRANGE |
 | 180-270 | (-50, +150) | placeholder, unverified (to confirm before use) |
 | 270-360 | (-200, +150) | placeholder, unverified |
 Per pointing override allowed in the UI.

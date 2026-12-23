@@ -45,6 +45,8 @@ def client(tmp_path_factory):
     assert c.post("/api/rotation/run", headers=H, json={"method": "tangent_erfc"}).status_code == 409       # no line yet
     wait(c, c.post("/api/spectra/run", headers=H, json={}).json())
     assert c.post("/api/calibration/run", headers=H).status_code == 200
+    # The true edge (+60 km/s) is far above what the sky has at these longitudes, so the emission range must be widened for it.
+    assert c.patch("/api/session/settings/line", headers=H, json={"emission_vrange_kms": [-150, 200]}).status_code == 200
     assert c.post("/api/line/run", headers=H, json={}).status_code == 200
     return c
 

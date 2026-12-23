@@ -73,7 +73,9 @@ def line_settings(st: State) -> LineSettings:
 
 def component_settings(st: State, ls: LineSettings, emission: tuple[float, float]) -> ComponentSettings:
     given = st.store.session.settings.get("components", {})
-    base = dict(fit_vrange_kms=emission, decimate=ls.smooth_channels)       # defaults follow the emission range and the smoothing
+    # Defaults follow the emission range and the smoothing. For l = 90-180 the notebook searches slightly beyond the emission range.
+    fit = ComponentSettings().fit_vrange_kms if emission == default_emission_vrange(135.0)[0] else emission
+    base = dict(fit_vrange_kms=fit, decimate=ls.smooth_channels)
     return ComponentSettings.model_validate({**base, **given})
 
 
@@ -161,7 +163,7 @@ def run_calibration(st: State) -> CalibrationEntry:
         raise ApiError(409, "NO_POINTING", "run the pointing step first: the cold field's own local H I needs its LSR correction", step="pointing", target=cold_id)
     cs = calibration_settings(st)
     prof = st.store.profile.calibration
-    valid = hot.masks.edge_ok & cold.masks.edge_ok
+    valid = hot.masks.usable & cold.masks.usable
     cold_v = velocity_axis(cold.freqs, pc.lsr["total_kms"])
     cal = calibrate_loads(hot.freqs, hot.avg.mean, cold.avg.mean, valid, cold_v, cs, profile_temps=(prof.t_hot_k, prof.t_cold_k))
     sens = None
