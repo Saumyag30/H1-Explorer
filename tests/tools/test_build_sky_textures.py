@@ -124,3 +124,23 @@ def test_cli_end_to_end(tmp_path):
     m = json.loads((out / "manifest.json").read_text())
     assert [l["id"] for l in m["layers"]] == ["hi", "optical"] and m["layers"][0]["credit"] == "test hi"
     assert Image.open(out / "hi4pi.png").size == (256, 128) and Image.open(out / "milkyway.jpg").size == (256, 128)
+
+
+def test_non_2to1_image_is_refused(tmp_path):
+    img = tmp_path / "aitoff.png"
+    Image.fromarray(np.zeros((100, 150, 3), np.uint8)).save(img)
+    with pytest.raises(SystemExit, match="not 2:1"):
+        bst.main(["--out", str(tmp_path / "o"), "--optical", str(img), "--optical-frame", "galactic", "--optical-centre-l", "0",
+                  "--optical-increases", "left", "--optical-credit", "x"])
+
+
+def test_sixteen_bit_tiff_is_scaled(tmp_path):
+    tifffile = pytest.importorskip("tifffile")
+    a = np.zeros((64, 128, 3), np.uint16)
+    a[..., 0] = 65535
+    tifffile.imwrite(tmp_path / "s.tif", a)
+    out = tmp_path / "sky"
+    assert bst.main(["--out", str(out), "--width", "64", "--optical", str(tmp_path / "s.tif"), "--optical-frame", "galactic",
+                     "--optical-centre-l", "0", "--optical-increases", "left", "--optical-credit", "x"]) == 0
+    px = np.asarray(Image.open(out / "milkyway.jpg"))
+    assert px[..., 0].mean() > 240 and px[..., 1].mean() < 15

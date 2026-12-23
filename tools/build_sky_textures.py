@@ -163,7 +163,12 @@ def main(argv: list[str] | None = None) -> int:
                            stretch=dict(kind="log10", min=lo, max=hi, unit="cm^-2", colormap="own: black, indigo, magenta, orange, pale yellow")))
         print(f"  log10(N_H / cm^-2) stretched from {lo:.2f} to {hi:.2f}")
     if a.optical:
-        img = np.asarray(Image.open(a.optical).convert("RGB"))
+        src = Image.open(a.optical)
+        print(f"optical: {src.size[0]} x {src.size[1]} pixels, mode {src.mode}")
+        if abs(src.size[0] / src.size[1] - 2.0) > 0.01:
+            raise SystemExit(f"{a.optical}: {src.size[0]} x {src.size[1]} is not 2:1. A full-sky plate carree (equirectangular) image is exactly twice as wide as tall; "
+                             "other projections (Aitoff, Hammer, Mollweide) cannot be used by this script.")
+        img = np.asarray(src.convert("RGB"))        # 16-bit TIFFs are scaled to 8 bit by Pillow
         res = resample_optical(img, a.width, a.optical_frame, a.optical_centre_l, a.optical_increases)
         Image.fromarray(res).save(out / "milkyway.jpg", quality=85)
         layers.append(dict(id="optical", label="Optical Milky Way", file="milkyway.jpg", width=a.width, height=a.width // 2, credit=a.optical_credit,
