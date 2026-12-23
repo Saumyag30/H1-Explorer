@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "httpx", "astropy-healpix", "pillow"]
+dev = ["pytest", "httpx", "astropy-healpix", "pillow", "tifffile"]
 tools = ["astropy-healpix", "pillow"]    # tools/build_sky_textures.py
 
 [project.scripts]
