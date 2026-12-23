@@ -11,6 +11,7 @@ import { Step0Session } from "../steps/Step0Session";
 import { Step1Observations } from "../steps/Step1Observations";
 import { Step2Pointing } from "../steps/Step2Pointing";
 import { Step4Processing } from "../steps/process/Step4Processing";
+import { Step5Rotation } from "../steps/rotation/Step5Rotation";
 import { PointingStrip } from "./PointingStrip";
 import { SkyBar } from "./SkyBar";
 
@@ -20,7 +21,7 @@ const STEPS: { id: StepId; label: string; ready: boolean; note?: string }[] = [
   { id: "pointing", label: "Sky", ready: true },
   { id: "learn", label: "21 cm line", ready: false, note: "Not built yet (milestone M4)" },
   { id: "process", label: "Spectra", ready: true },
-  { id: "rotation", label: "Rotation", ready: false, note: "Not built yet (milestone M3)" },
+  { id: "rotation", label: "Rotation", ready: true },
   { id: "export", label: "Export", ready: false, note: "Not built yet (milestone M5)" },
 ];
 
@@ -29,7 +30,7 @@ const DOCK = 96, HIDDEN = 24;
 export function panelWidth(step: StepId, w: number): number {
   if (step === "pointing") return Math.min(420, w - DOCK - 24);
   if (step === "files") return Math.min(780, w * 0.56);
-  if (step === "process") return Math.min(1240, w * 0.68);
+  if (step === "process" || step === "rotation") return Math.min(1240, w * 0.68);
   return 0;
 }
 
@@ -49,7 +50,7 @@ export function App() {
     set({ insets: home ? { left: 0, right: 0, top: 0, bottom: 0 } : { left: DOCK, right: open ? pw + 32 : HIDDEN, top: 72, bottom: 132 } });
   }, [home, open, pw]);
   const sel = pointing.find((p) => p.file_id === selectedId);
-  useEffect(() => { if (sel && !home) flyTo(sel.summary.l_deg, sel.summary.b_deg, step === "process" ? 78 : 58); }, [sel?.file_id, sel?.summary.l_deg, sel?.summary.b_deg, home, step]);
+  useEffect(() => { if (sel && !home) flyTo(sel.summary.l_deg, sel.summary.b_deg, step === "process" || step === "rotation" ? 78 : 58); }, [sel?.file_id, sel?.summary.l_deg, sel?.summary.b_deg, home, step]);
   useEffect(() => { set({ landmark: null }); }, [step, selectedId]);
   useEffect(() => { if (home && mode === "flat") set({ mode: "dome" }); }, [home]);
 
@@ -86,6 +87,7 @@ export function App() {
               {step === "files" && <Step1Observations />}
               {step === "pointing" && <Step2Pointing />}
               {step === "process" && <Step4Processing />}
+              {step === "rotation" && <Step5Rotation />}
             </main>
           : <button className="reopen glass" onClick={() => setOpen(true)}><Icon name="show" />Show panel</button>}
         <div className="under" style={{ left: DOCK + 16, right: open ? pw + 32 : HIDDEN }}><PointingStrip width={open ? pw : 0} /><SkyBar /></div>

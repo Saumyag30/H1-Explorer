@@ -106,6 +106,8 @@ def test_flow(client):
     assert abs(cal["t_rx_median"] - 60.0) < 1.5
     assert {f["code"] for f in cal["flags"]} == {"LOAD_TEMPS_ASSUMED"}
     assert len(cal["sensitivity"]) == 5
+    off = np.abs(np.array(cal["freqs_hz"]) - FC)
+    assert not np.array(cal["valid"])[off < 44e3].any() and np.array(cal["valid"])[(off > 46e3) & (off < 900e3)].all()      # DC stays out of the gain
     assert len({g for g in cal["gain"] if g}) > 500                    # significant digits, not decimals: G is about 1e-8
     assert client.get("/api/line/" + sky[0], headers=H).status_code == 404
 

@@ -144,7 +144,8 @@ def calibration_run(request: Request):
     st = need_session(request)
     P.run_calibration(st)
     st.line.clear()
-    st.stale.add("line")
+    st.rotation = None
+    st.stale |= {"line", "rotation"}
     return calibration(request)
 
 
@@ -168,6 +169,8 @@ def calibration(request: Request):
 def line_run(body: RunBody, request: Request):
     st = need_session(request)
     done = P.run_line(st, body.file_ids)
+    st.rotation = None
+    st.stale.add("rotation")
     return {"files": done}
 
 

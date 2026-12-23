@@ -101,6 +101,10 @@ _SPECS = [
        "The two terminal velocities differ by more than 10 km/s."),
     _r("BEAM_SMEARING", "rotation", "info", "Beam smearing", "With a 20 deg beam the effective longitude is uncertain."),
     _r("NEAR_L90", "rotation", "info", "Near l = 90 deg", "R is close to R0: the tangent method has little leverage."),
+    _r("OUTSIDE_OUTER_RANGE", "rotation", "warning", "Outside the outer-Galaxy range",
+       "The catalogue-distance method is meant for 90 < l < 270."),
+    _r("NO_ASSOCIATION", "rotation", "info", "No matching catalogue object",
+       "No object with a known distance lies in the beam at the velocity of an H I component."),
 ]
 
 REGISTRY: dict[str, FlagSpec] = {s.code: s for s in _SPECS}

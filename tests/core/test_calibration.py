@@ -5,6 +5,7 @@ import pytest
 from astropy import units as u
 from scipy.special import erfc
 
+from h1explorer.core.line import velocity_axis
 from h1explorer.core.calibration import (CalibrationSettings, calibrate_loads, calibrate_sky, interpolate_over,
                                          radio_velocity_kms, sensitivity, smooth_spectrum)
 from h1explorer.core.coords import pointing_to_sky, site_location, to_time
@@ -115,3 +116,25 @@ def test_helpers():
     f = np.linspace(0, 1000, 1001)
     sm = smooth_spectrum(f, np.sin(f / 300), np.ones_like(f, bool), 70, 3)
     np.testing.assert_allclose(sm, np.sin(f / 300), atol=1e-3)
+
+
+def test_dc_spike_does_not_leak_past_its_mask():
+    """The receiver's centre spike differs between files. Smoothing the loads through it would tilt the spectrum next to it."""
+    s, sr, n = CalibrationSettings(), 2.4e6, 2048
+    off = np.fft.fftshift(np.fft.fftfreq(n, 1 / sr))
+    f = 1419.9e6 + off
+    v = velocity_axis(f, 0.0)
+
+    def power(t, spike):
+        return (1 + 0.2 * np.cos(off / 2e5)) * (140 + t) + spike * np.exp(-0.5 * (off / 1.2e4) ** 2)
+
+    hot, cold, sky = power(270.0, 60.0), power(15.0, 150.0), power(24.0, 150.0)
+    edge, dc_ok = np.abs(off) < 0.39 * sr, np.abs(off) > 45e3
+    near = edge & dc_ok & (np.abs(off) < 80e3)
+
+    def error(valid):
+        t = calibrate_sky(sky, calibrate_loads(f, hot, cold, valid, v, s), s, 1419.9e6, 45.0)
+        return np.abs(t[near] - 24.0).max()
+
+    assert error(edge & dc_ok) < 0.5             # the tail of the simulated spike itself just outside the mask
+    assert error(edge) > 1.0                      # what smoothing through the spike does

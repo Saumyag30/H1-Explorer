@@ -62,3 +62,20 @@ export interface LineView {
   summary: { peak_k: number; v_peak_kms: number; integral_k_kms: number; n_h_cm2: number; assumption: string };
   components: LineComponent[]; flags: Flag[]; provenance: Record<string, any>; stale: boolean;
 }
+
+export interface RotationMethod { key: string; title: string; summary: string; valid_l: [number, number][]; recommended_l: [number, number] | null; references: string[]; settings_step: "tangent" | "outer"; presets: Record<string, Record<string, unknown>> }
+export interface ReferenceCurve { key: string; label: string; constants: string; valid_r_kpc: [number, number]; citation: string; r_kpc: number[]; theta_kms: number[] }
+export interface RotationPoint {
+  file_id: string; l_deg: number; b_deg: number; method: string; tracer: "maser" | "stellar" | null; component: number | null; objects: { name: string; r_kpc: number; theta_kms: number }[];
+  v_kms: number; v_err_kms: number; sigma_kms: number | null; r_kpc: number; r_lo: number; r_hi: number; theta_kms: number; theta_lo: number; theta_hi: number;
+  theta_cat_kms: number | null; theta_cat_lo: number | null; theta_cat_hi: number | null; diff: Record<string, number | null>; flags: string[]; flagged: boolean; constants: string;
+}
+export interface CatalogueObject { name: string; kind: "maser" | "stellar"; l_deg: number; b_deg: number; d_kpc: number; v_cat_kms: number; arm: string; sep_deg: number; component: number | null; unused: string | null }
+export interface RotationDetail {
+  skipped?: string; level_k?: number; sign?: 1 | -1; edge_threshold?: number | null; window?: [number, number] | null;
+  fit?: { v0: number; v0_err: number; sigma: number; amp: number; c: number } | null; objects?: CatalogueObject[];
+}
+export interface RotationView {
+  method: string; file_ids: string[]; constants: { key: string; r0_kpc: number; v0_kms: number; lsr_peculiar_kms: number };
+  points: RotationPoint[]; details: Record<string, RotationDetail>; flags: Flag[]; provenance: Record<string, any>; stale: boolean;
+}

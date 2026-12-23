@@ -16,7 +16,6 @@
 - One-click Windows installer.
 
 ## For the developer to resolve before coding the affected module (no input from saumya needed)
-- Exact Reid et al. 2019 rotation-curve form for the reference line (06 section 7).
 - Licence and redistribution terms of each bundled asset (11 section 4; 13 section 5).
 - edge_fraction at 4 MS/s (only verified at 2.4 MS/s).
 - Default emission ranges for quadrants III and IV (05 section 3, marked unverified).

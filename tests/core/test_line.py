@@ -24,6 +24,7 @@ def test_velocity_axis():
 
 def test_default_emission():
     assert default_emission_vrange(50)[0] == (-150, 200) and default_emission_vrange(110) == ((-150, 35), True)
+    assert default_emission_vrange(87) == ((-150, 35), True)        # Observation3 notebook range, l = 83-138
     assert default_emission_vrange(200)[1] is False
 
 

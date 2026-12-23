@@ -14,6 +14,7 @@ from h1explorer.core.calibration import CalibrationSettings
 from h1explorer.core.components import ComponentSettings
 from h1explorer.core.line import LineSettings
 from h1explorer.core.pointing import PointingSettings
+from h1explorer.core.rotation import OuterSettings, RotationSettings, TangentSettings
 from h1explorer.core.session import default_workspace
 from h1explorer.core.spectra import SpectraSettings
 from h1explorer.server.deps import ApiError, need_session, state
@@ -22,7 +23,10 @@ router = APIRouter(prefix="/session")
 
 SETTINGS_MODELS: dict[str, type[BaseModel]] = {
     "pointing": PointingSettings, "spectra": SpectraSettings, "calibration": CalibrationSettings,
-    "line": LineSettings, "components": ComponentSettings}
+    "line": LineSettings, "components": ComponentSettings,
+    "rotation": RotationSettings, "tangent": TangentSettings, "outer": OuterSettings}
+# Settings groups that belong to a step of another name.
+SETTINGS_STEP = {"components": "line", "tangent": "rotation", "outer": "rotation"}
 
 
 class NewSession(BaseModel):
@@ -43,7 +47,7 @@ def _view(st) -> dict[str, Any]:
     schemas = {k: m.model_json_schema() for k, m in SETTINGS_MODELS.items()}
     from h1explorer.server import processing as P
     effective = {"spectra": P.spectra_settings(st).model_dump(mode="json"), "calibration": P.calibration_settings(st).model_dump(mode="json"),
-                 "line": P.line_settings(st).model_dump(mode="json")}
+                 "line": P.line_settings(st).model_dump(mode="json"), **P.rotation_settings_all(st)}
     return {"session": s.model_dump(mode="json"), "settings_schemas": schemas, "settings_effective": effective,
             "stale": sorted(st.stale), "constants": {k: list(v) for k, v in GALACTIC_CONSTANTS.items()},
             "missing_files": st.store.missing_files()}
@@ -115,7 +119,8 @@ def patch_settings(step: str, values: dict[str, Any], request: Request):
     except ValidationError as e:
         raise ApiError(422, "INVALID_SETTINGS", "invalid settings", detail=e.json(), step=step)
     st.store.update_settings(step, merged.model_dump())
-    st.stale |= {step, *downstream(step)}
+    owner = SETTINGS_STEP.get(step, step)
+    st.stale |= {owner, *downstream(owner)}
     return {"settings": merged.model_dump(), "stale": sorted(st.stale)}
 
 

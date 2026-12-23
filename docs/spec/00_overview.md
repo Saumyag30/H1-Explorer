@@ -159,7 +159,7 @@ POINTING: LOW_ALTITUDE (< 20 deg), SUN_IN_BEAM, MOON_IN_BEAM, OFF_PLANE (|b| > 1
 SPECTRA: RFI_HIGH (> 10 % cells clipped), RFI_ROWS_DROPPED, DC_IN_EMISSION, SPUR_IN_BAND, CLIPPING (ADC samples at full scale > 0.01 %).
 CALIBRATION: GAIN_NONPOSITIVE, TRX_OUTLIER, COLD_STEP_AT_DC, RIPPLE_DETECTED, LOAD_TEMPS_ASSUMED (info, always shown until the user enters measured values).
 LINE: BASELINE_TOO_SHORT (< 20 km/s), BASELINE_OPPOSITE_SIDE_OF_DC, BAND_CUTS_LINE, SIGMA_AT_BOUND, LOW_COVERAGE (< 90 % of +/-2 sigma usable).
-ROTATION: OUTSIDE_TANGENT_RANGE, DC_IN_FIT_WINDOW, EDGE_FIT_FAILED, THRESHOLD_ERFC_DISAGREE (> 10 km/s), BEAM_SMEARING (info: 20 deg beam, effective l uncertain), NEAR_L90 (info: little leverage).
+ROTATION: OUTSIDE_TANGENT_RANGE, DC_IN_FIT_WINDOW, EDGE_FIT_FAILED, THRESHOLD_ERFC_DISAGREE (> 10 km/s), BEAM_SMEARING (info: 20 deg beam, effective l uncertain), NEAR_L90 (info: little leverage), OUTSIDE_OUTER_RANGE (outer method used outside 90 < l < 270), NO_ASSOCIATION (info: no catalogue object matches a component).
 
 ## 8. Build order and milestones
 | Milestone | Modules | Done when |

@@ -18,6 +18,10 @@ Made from the files named below with `tools/build_sky_textures.py` (plate carree
 - Terms: the LAMBDA product page states "Permission is granted for publication and reproduction of this material for scientific and educational purposes." It gives no explicit licence (the small abbreviated HI4PI file on Zenodo, record 5500447, is CC BY 4.0, but that is a different file). The image here is a log-stretched, colour-mapped resampling of the map. **Open point for the maintainers:** that sentence covers scientific and educational use; whether it is enough for unrestricted open-source redistribution should be confirmed with the HI4PI team, and the file removed or rebuilt by each user if it is not.
 - Changes: HEALPix bilinear resampling to plate carree, log10 stretch from 19.93 to 22.22 (cm^-2), own colour map.
 
+## Distance catalogues (`src/h1explorer/data/catalogues/`)
+- `hmsfr_masers_xu2023_table1_mrt.txt`: Table 1 of Xu et al. 2023, "What Does the Milky Way Look Like?", ApJ 947, 54, doi:10.3847/1538-4357/acc45c; the journal's machine-readable table, unchanged. Licence: **CC BY 4.0** (statement on the article page).
+- `method1_tracers.csv`: the 201 star-forming complexes with a stellar distance from Table 3 of Russeil 2003, A&A 397, 133, taken from VizieR J/A+A/397/133 (doi:10.26093/cds/vizier.33970133). Changes: only name, l, b, distance, distance error and velocity are kept. This research has made use of the VizieR catalogue access tool, CDS, Strasbourg. **Open point for the maintainers:** VizieR points to https://cds.unistra.fr/vizier-org/licences_vizier.html for the terms; that page could not be read when this file was added, so check it before a public release.
+
 ## Libraries
 Front end and Python dependencies keep their own licences (see `package-lock.json` and `pyproject.toml`); Plotly (MIT), three.js (MIT), React (MIT), astropy (BSD-3), numpy and scipy (BSD-3), FastAPI (MIT).
 
