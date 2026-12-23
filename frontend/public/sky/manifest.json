@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "convention": "plate carree, Galactic, l = 0 at the image centre, l increases to the left, top row b = +90, bottom row b = -90",
+  "layers": [
+    {
+      "id": "hi",
+      "label": "H I column density (HI4PI)",
+      "file": "hi4pi.png",
+      "width": 4096,
+      "height": 2048,
+      "credit": "HI4PI Collaboration 2016, A&A 594, A116",
+      "stretch": {
+        "kind": "log10",
+        "min": 19.93,
+        "max": 22.22,
+        "unit": "cm^-2",
+        "colormap": "own: black, indigo, magenta, orange, pale yellow"
+      }
+    },
+    {
+      "id": "optical",
+      "label": "Optical Milky Way (Gaia DR2)",
+      "file": "milkyway.jpg",
+      "width": 4096,
+      "height": 2048,
+      "credit": "ESA/Gaia/DPAC, CC BY-SA 3.0 IGO",
+      "source_frame": "galactic",
+      "source_centre_deg": 0.0,
+      "source_increases": "left"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # Sky background images (H I map and optical Milky Way)
 
+The two textures are bundled in `frontend/public/sky/` (sources, licences and the open point on the H I terms are in `THIRD_PARTY.md`). The rest of this page is for rebuilding them, for example at 8192 pixels or from other maps.
+
 The app draws the Galactic grid, plane and your beams without any image. To add the two background layers (with the
 crossfade slider and the corner credit), build them once from files you download yourself. The app is offline and the
 build script downloads nothing; it assumes no file name, column name, orientation or licence.
