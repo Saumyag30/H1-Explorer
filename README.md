@@ -2,7 +2,7 @@
 
 An interactive, step-by-step app for analysing 21 cm neutral-hydrogen (H I) observations from small radio telescopes: from raw IQ recordings to calibrated H I spectra and the rotation curve of the Milky Way.
 
-Status: the Session, Recordings, Sky, Spectra and Rotation steps work (milestones M0 to M3). The 21 cm lesson (M4) and Export (M5) come next.
+Status: the Session, Recordings, Sky, Spectra and Rotation steps and the 21 cm lesson work (milestones M0 to M4). Export (M5) comes next.
 
 Planned workflow:
 1. Choose a session of observations and check each file (header, roles, flags).

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { LineView, RotationPoint } from "../../api/types";
 import { FlagList } from "../../components/FlagList";
+import { LessonLink } from "../../components/LessonLink";
 import { Icon } from "../../components/Icon";
 import { fileName, lb } from "../../components/names";
 import { Popup } from "../../components/Popup";
@@ -163,7 +164,7 @@ export function Step5Rotation() {
             <EdgeView line={lines[sel.id]} detail={detail} dcMaskKhz={eff.spectra.dc_mask_khz} fitted={m.key === "tangent_erfc"} />
             <p className="muted">{detail.objects ? "Each triangle is a catalogue object in your beam, at its published velocity. A filled one matches a component of your line, so its distance is used."
               : m.key === "tangent_erfc" ? "The solid vertical line is the terminal velocity: the fastest gas along this line of sight, which sits at the tangent point." : "The diamond is where your line falls below the noise threshold. It reads higher than the true terminal velocity."} The pale band is the receiver's centre spike, which is masked.</p></>}</div>
-        <div><h3>Where that gas is</h3><Geometry l={sel.l} r0={r0} beam={view.session.profile.antenna?.hpbw_deg ?? 20} points={mine} detail={detail} tangent={m.settings_step === "tangent"} />
+        <div><h3>Where that gas is</h3><LessonLink chapter="galaxy">How the tangent point works</LessonLink><Geometry l={sel.l} r0={r0} beam={view.session.profile.antenna?.hpbw_deg ?? 20} points={mine} detail={detail} tangent={m.settings_step === "tangent"} />
           {mine.map((p) => <p key={pointKey(p)} className="mono small">R {p.r_kpc.toFixed(2)} kpc, Θ {p.theta_kms.toFixed(0)} km/s{p.tracer ? ` (${tracerName(p)})` : ""}</p>)}</div>
       </section>
       <section><h3>Flags for this method</h3><FlagList flags={result?.flags ?? []} empty="Nothing to check." /></section>

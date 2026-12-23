@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getBuffer } from "../../api/client";
 import type { SpectraAverage } from "../../api/types";
 import { FlagList } from "../../components/FlagList";
+import { LessonLink } from "../../components/LessonLink";
 import { SettingsPanel } from "../../components/SettingsPanel";
 import { PlotPanel } from "../../plots/PlotPanel";
 import { useApp } from "../../store/app";
@@ -75,7 +76,7 @@ export function Spectra4a() {
       {!avg ? <NotRun message={message} /> : (
         <div className="grid2">
           <div>
-            <div className="card"><h3>What an FFT does</h3>
+            <div className="card"><h3>What an FFT does</h3><LessonLink chapter="receiver">Watch it in the lesson</LessonLink>
               <div className="muted">{avg.settings.nfft} IQ samples are multiplied by a {avg.settings.window} window, Fourier transformed, and |FFT|² gives one row of the waterfall. Rows of {avg.settings.chunk_s} s are averaged with {Math.round(100 * avg.settings.overlap)} % overlap (Welch).</div>
               <div style={{ marginTop: 8 }}>Channel width <b className="mono">{chanKhz.toFixed(3)} kHz = {(chanKhz * 1e3 * 299792.458 / 1420405751.768).toFixed(3)} km/s</b> ({(avg.sample_rate / 1e6).toFixed(2)} MS/s / {nfft}).</div>
             </div>

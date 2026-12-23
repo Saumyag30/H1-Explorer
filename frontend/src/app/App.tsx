@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { post } from "../api/client";
 import { FlagList } from "../components/FlagList";
 import { Icon } from "../components/Icon";
@@ -15,15 +15,20 @@ import { Step5Rotation } from "../steps/rotation/Step5Rotation";
 import { PointingStrip } from "./PointingStrip";
 import { SkyBar } from "./SkyBar";
 
+const Lesson = lazy(() => import("../education/Lesson").then((m) => ({ default: m.Lesson })));
+
 const STEPS: { id: StepId; label: string; ready: boolean; note?: string }[] = [
   { id: "session", label: "Session", ready: true },
   { id: "files", label: "Recordings", ready: true },
   { id: "pointing", label: "Sky", ready: true },
-  { id: "learn", label: "21 cm line", ready: false, note: "Not built yet (milestone M4)" },
+  { id: "learn", label: "21 cm line", ready: true },
   { id: "process", label: "Spectra", ready: true },
   { id: "rotation", label: "Rotation", ready: true },
   { id: "export", label: "Export", ready: false, note: "Not built yet (milestone M5)" },
 ];
+
+/** Steps that work without an open session. */
+const FREE = new Set<StepId>(["session", "learn"]);
 
 /** Panel widths in px; the sky centres itself in what is left. */
 const DOCK = 96, HIDDEN = 24;
@@ -75,12 +80,12 @@ export function App() {
       </header>
       <nav className="dock glass" aria-label="steps">
         {STEPS.map((s) => (
-          <button key={s.id} className={step === s.id ? "on" : undefined} aria-current={step === s.id ? "step" : undefined} disabled={!s.ready || (s.id !== "session" && !view)}
-            title={s.note ?? (s.id !== "session" && !view ? "Open a session first" : undefined)} onClick={() => { setStep(s.id); setOpen(true); }}>
+          <button key={s.id} className={step === s.id ? "on" : undefined} aria-current={step === s.id ? "step" : undefined} disabled={!s.ready || (!FREE.has(s.id) && !view)}
+            title={s.note ?? (!FREE.has(s.id) && !view ? "Open a session first" : undefined)} onClick={() => { setStep(s.id); setOpen(true); }}>
             <Icon name={s.id} size={24} /><span>{s.label}</span></button>))}
       </nav>
 
-      {home ? <main className="home"><Step0Session /></main> : <>
+      {home ? <main className="home"><Step0Session /></main> : step === "learn" ? <Suspense fallback={null}><Lesson /></Suspense> : <>
         {open
           ? <main className="panel glass" style={{ width: pw }} key={step}>
               <button className="icon hide" onClick={() => setOpen(false)} title="Hide the panel and see the whole sky" aria-label="Hide panel"><Icon name="hide" /></button>

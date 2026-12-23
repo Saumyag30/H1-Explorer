@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useApp } from "../../store/app";
 import { useProcess } from "../../store/process";
 import { Calibration4d } from "./Calibration4d";
@@ -11,8 +10,7 @@ const TABS = [["a", "FFT"], ["b", "Interference"], ["c", "Masks"], ["d", "Calibr
 
 export function Step4Processing() {
   const view = useApp((s) => s.view);
-  const { running, runAll } = useProcess();
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>("a");
+  const { running, runAll, tab, setTab } = useProcess();
   if (!view) return null;
   return (
     <>

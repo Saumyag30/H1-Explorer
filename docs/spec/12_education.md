@@ -46,3 +46,13 @@ All dates and facts must be checked against sources before release (list in docs
 - Captions also available as a transcript below the animation.
 - Target performance: 60 fps on integrated graphics; particle counts scale down automatically if frame time > 20 ms.
 - Tests: each chapter renders at t = 0, middle and end without errors (Vitest + jsdom for SVG, Playwright for three.js); numbers fallback when no session.
+
+## As built (2026-12-23): where the text differs from the storyboards
+Every number was checked against the sources in `docs/references.bib`; these statements were changed because of what the sources say.
+- Hydrogen fraction: 70.4 % by mass and 90.8 % by number of interstellar matter (Ferriere 2001), instead of "74 % of ordinary matter".
+- Cold H I density: 20-50 atoms per cm^3 (Ferriere 2001, table I), instead of 1-50.
+- Einstein A: 2.85e-15 s^-1 (Ferriere 2001; Furlanetto 2019), instead of 2.87e-15. The mean wait of about 11 million years is unchanged.
+- History: the Sydney confirmation is given by the date of its cable to Nature, 12 July 1951, because sources disagree on the day of detection. It came within four months of the first detection, not weeks.
+- Chapter 7: "visible matter" is the bulge and the two stellar disks of Pouliasis et al. 2017, model I, which Eilers et al. 2019 also use. Its curve approaches a Keplerian one only far out; a pure Keplerian curve would be wrong inside the disk.
+- Chapter 5 draws the disk in the frame that turns with the Sun from second 8 on. The drawn motion towards or away from the Sun is then exactly the velocity that is measured.
+- Milky Way zoom: the bundled Gaia and HI4PI sky images (seen from inside), since no licence-clear outside view exists as a photograph.
