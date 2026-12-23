@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ApiFailure, get } from "../../api/client";
+import { obsTitle, utcTime } from "../../components/names";
 import { useApp } from "../../store/app";
 import { useProcess } from "../../store/process";
 
@@ -29,19 +30,19 @@ export function xValues(freqsHz: number[], center: number, axis: XAxis): number[
 }
 export const xTitle = (a: XAxis) => (a === "mhz" ? "frequency (MHz)" : a === "khz" ? "offset from centre (kHz)" : "topocentric velocity (km/s)");
 
-export function useSelectedFile(roles: string[]): { id: string | null; files: { id: string; name: string; role: string }[]; set: (id: string) => void } {
-  const { view, selectedId, select } = useApp();
-  const files = (view?.session.files ?? []).filter((f) => roles.includes(f.role)).map((f) => ({ id: f.id, name: f.path.split(/[\\/]/).pop() ?? f.id, role: f.role }));
+export function useSelectedFile(roles: string[]): { id: string | null; files: { id: string; name: string; role: string; time: string }[]; set: (id: string) => void } {
+  const { view, selectedId, select, pointing } = useApp();
+  const files = (view?.session.files ?? []).filter((f) => roles.includes(f.role)).map((f) => ({ id: f.id, name: obsTitle(f, pointing.find((p) => p.file_id === f.id)), time: utcTime(f.header.start_time), role: f.role }));
   const id = files.find((f) => f.id === selectedId)?.id ?? files[0]?.id ?? null;
   return { id, files, set: select };
 }
 
-export function FilePicker({ files, id, set }: { files: { id: string; name: string; role: string }[]; id: string | null; set: (id: string) => void }) {
+export function FilePicker({ files, id, set }: { files: { id: string; name: string; role: string; time: string }[]; id: string | null; set: (id: string) => void }) {
   return (
     <select value={id ?? ""} onChange={(e) => set(e.target.value)} aria-label="file">
-      {files.map((f) => <option key={f.id} value={f.id}>{f.role}: {f.name}</option>)}
+      {files.map((f) => <option key={f.id} value={f.id}>{f.name} ({f.time})</option>)}
     </select>
   );
 }
 
-export const NotRun = ({ message }: { message: string | null }) => <div className="muted card">{message ?? "Loading..."} Press Run.</div>;
+export const NotRun = ({ message }: { message: string | null }) => <div className="empty"><b>Nothing here yet</b><p>Press Run everything, or run the stages one at a time.{message ? ` The server says: ${message}.` : ""}</p></div>;

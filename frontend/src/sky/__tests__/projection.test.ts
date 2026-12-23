@@ -38,6 +38,7 @@ describe("sky projection", () => {
       expect(r.b).toBeCloseTo(b, 6);
     }
     expect(inverseHammerAitoff(3.5, 1.2)).toBeNull();
+    expect(inverseHammerAitoff(2.4, 1.2)).toBeNull();      // just outside the ellipse x^2/8 + y^2/2 = 1
   });
   it("splits rings that cross the l = 180 edge, not rings that do not", () => {
     const ring = (l0: number) => Array.from({ length: 72 }, (_, i) => l0 + 10 * Math.cos((i * 2 * Math.PI) / 72));

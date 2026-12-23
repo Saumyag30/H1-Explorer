@@ -20,3 +20,6 @@ Made from the files named below with `tools/build_sky_textures.py` (plate carree
 
 ## Libraries
 Front end and Python dependencies keep their own licences (see `package-lock.json` and `pyproject.toml`); Plotly (MIT), three.js (MIT), React (MIT), astropy (BSD-3), numpy and scipy (BSD-3), FastAPI (MIT).
+
+## Fonts (bundled by the front-end build from the `@fontsource` packages)
+- Jost (Jost* Project Authors), IBM Plex Sans and IBM Plex Mono (IBM Corp.): SIL Open Font License 1.1.

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { SettingsPanel, fieldKind } from "../SettingsPanel";
+import { SettingsPanel, fieldKind, parseRanges, rangeText } from "../SettingsPanel";
 
 const schema = {
   properties: {
@@ -38,5 +38,14 @@ describe("SettingsPanel (generated from the server schema)", () => {
     render(<SettingsPanel schema={schema} values={{}} onChange={onChange} />);
     fireEvent.click(screen.getByLabelText("Track"));
     expect(onChange).toHaveBeenCalledWith({ track_during_file: true });
+  });
+  it("edits ranges as text", () => {
+    expect(rangeText([-150, 200])).toBe("-150 to 200");
+    expect(rangeText([[140, 170], [230, 290]])).toBe("140 to 170; 230 to 290");
+    expect(parseRanges("-150 to 200", false)).toEqual([-150, 200]);
+    expect(parseRanges("140 to 170; 230, 290", true)).toEqual([[140, 170], [230, 290]]);
+    expect(parseRanges("", false)).toBeNull();
+    expect(parseRanges("", true)).toEqual([]);
+    expect(parseRanges("12", false)).toBeUndefined();
   });
 });

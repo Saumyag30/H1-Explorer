@@ -37,14 +37,14 @@ def default_emission_vrange(l_deg: float) -> tuple[tuple[float, float], bool]:
 
 
 class LineSettings(BaseModel):
-    baseline_mode: Literal["auto", "manual"] = Field("auto", description="auto: one window per file from its own centre frequency (outside the emission range). manual: the windows below.")
-    emission_vrange_kms: tuple[float, float] | None = Field(None, description="v_LSR range that may contain H I; never used for the baseline. Empty = default for the file's quadrant of l.")
-    baseline_same_side_of_dc: bool = Field(True, description="Take the baseline only on the same side of the DC as the emission (Observation3 showed a 10 % step across the DC).")
-    base_dc_gap_kms: float = Field(5.0, ge=0, description="Extra margin beyond the DC mask, km/s.")
-    min_baseline_kms: float = Field(20.0, gt=0, description="BASELINE_TOO_SHORT is raised below this total window width, km/s.")
-    manual_windows_kms: list[tuple[float, float]] = Field(default_factory=list, description="v_LSR windows used when baseline_mode is manual, e.g. [(140, 170), (230, 290)].")
-    baseline_order: int = Field(1, ge=0, le=5, description="Polynomial order of the baseline.")
-    smooth_channels: int = Field(4, ge=1, description="Boxcar width after calibration, channels (4 x 0.25 = about 1 km/s). Masked channels are excluded from the average.")
+    baseline_mode: Literal["auto", "manual"] = Field("auto", title="Baseline windows", description="auto: one window per file from its own centre frequency (outside the emission range). manual: the windows below.")
+    emission_vrange_kms: tuple[float, float] | None = Field(None, title="Emission range (km/s)", description="v_LSR range that may contain H I; never used for the baseline. Empty = default for the file's quadrant of l.")
+    baseline_same_side_of_dc: bool = Field(True, title="Baseline on line side of DC", description="Take the baseline only on the same side of the DC as the emission (Observation3 showed a 10 % step across the DC).")
+    base_dc_gap_kms: float = Field(5.0, ge=0, title="Gap next to DC (km/s)", description="Extra margin beyond the DC mask, km/s.")
+    min_baseline_kms: float = Field(20.0, gt=0, title="Shortest baseline (km/s)", description="BASELINE_TOO_SHORT is raised below this total window width, km/s.")
+    manual_windows_kms: list[tuple[float, float]] = Field(default_factory=list, title="Manual windows (km/s)", description="v_LSR windows used when baseline_mode is manual, e.g. [(140, 170), (230, 290)].")
+    baseline_order: int = Field(1, ge=0, le=5, title="Baseline order", description="Polynomial order of the baseline.")
+    smooth_channels: int = Field(4, ge=1, title="Smoothing (channels)", description="Boxcar width after calibration, channels (4 x 0.25 = about 1 km/s). Masked channels are excluded from the average.")
 
 
 def velocity_axis(freqs_hz: np.ndarray, lsr_total_kms: float) -> np.ndarray:

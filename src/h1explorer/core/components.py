@@ -15,11 +15,11 @@ MIN_COVERAGE = 0.90         # usable fraction of the channels within +/-2 sigma
 
 
 class ComponentSettings(BaseModel):
-    fit_vrange_kms: tuple[float, float] = Field((-160.0, 40.0), description="v_LSR range searched for components (default for l 90-180).")
-    max_components: int = Field(5, ge=1, le=10, description="Largest number of Gaussians tried.")
-    min_peak_sigma: float = Field(5.0, gt=0, description="A new component needs a residual peak above this many rms.")
-    sigma_bounds_kms: tuple[float, float] = Field((4.0, 40.0), description="Allowed Gaussian sigma, km/s (the 20 deg beam blends gas, so very narrow components are not expected).")
-    decimate: int = Field(4, ge=1, description="Use every n-th channel; neighbouring smoothed channels are not independent. Set to the smoothing width.")
+    fit_vrange_kms: tuple[float, float] = Field((-160.0, 40.0), title="Fit range (km/s)", description="v_LSR range searched for components (default for l 90-180).")
+    max_components: int = Field(5, ge=1, le=10, title="Most components", description="Largest number of Gaussians tried.")
+    min_peak_sigma: float = Field(5.0, gt=0, title="Detection threshold (σ)", description="A new component needs a residual peak above this many rms.")
+    sigma_bounds_kms: tuple[float, float] = Field((4.0, 40.0), title="Allowed widths σ (km/s)", description="Allowed Gaussian sigma, km/s (the 20 deg beam blends gas, so very narrow components are not expected).")
+    decimate: int = Field(4, ge=1, title="Channel step", description="Use every n-th channel; neighbouring smoothed channels are not independent. Set to the smoothing width.")
 
 
 def gsum(x, *p):

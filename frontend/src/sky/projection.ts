@@ -40,7 +40,7 @@ export function hammerAitoff(l: number, b: number): { x: number; y: number } {
 /** Inverse of hammerAitoff; null outside the ellipse. */
 export function inverseHammerAitoff(x: number, y: number): { l: number; b: number } | null {
   const t = 1 - (x / 4) ** 2 - (y / 2) ** 2;
-  if (t <= 0) return null;
+  if ((x * x) / 8 + (y * y) / 2 > 1) return null;
   const z = Math.sqrt(t);
   const lam = 2 * Math.atan2(z * x, 2 * (2 * z * z - 1));
   const b = Math.asin(z * y) * R2D;

@@ -24,13 +24,13 @@ COLD_MIN_B_DEG = 30.0       # COLD_FIELD_LOW_LAT
 
 class PointingSettings(BaseModel):
     lsr_frame: Literal["lsrk", "lsrd"] = Field(
-        "lsrk", description="LSR definition. lsrk: 20 km/s toward B1900 (18h, +30), used by Clemens, LAB, HI4PI. "
+        "lsrk", title="LSR definition", description="LSR definition. lsrk: 20 km/s toward B1900 (18h, +30), used by Clemens, LAB, HI4PI. "
                             "lsrd: Schoenrich et al. (2010).")
     pointing_offset_alt_deg: float | None = Field(
-        None, description="Horn mechanical offset in altitude, added to the nominal angle. None = profile value.")
+        None, title="Altitude offset (°)", description="Horn mechanical offset in altitude, added to the nominal angle. None = profile value.")
     pointing_offset_az_deg: float | None = Field(
-        None, description="Horn mechanical offset in azimuth, added to the nominal angle. None = profile value.")
-    track_during_file: bool = Field(False, description="Also compute l, b along the recording (drift).")
+        None, title="Azimuth offset (°)", description="Horn mechanical offset in azimuth, added to the nominal angle. None = profile value.")
+    track_during_file: bool = Field(False, title="Track drift during file", description="Also compute l, b along the recording (drift).")
 
 
 class PointingResult(BaseModel):

@@ -10,6 +10,9 @@
     "check-offline": "node scripts/check-offline.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/jost": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
     "@types/plotly.js": "^3.0.16",

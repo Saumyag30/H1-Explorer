@@ -50,23 +50,61 @@ def profile(key: str):
     return load_profile(ps[key]).model_dump()
 
 
+def _drives() -> list[str]:
+    if os.name != "nt":
+        return []
+    out = []
+    for d in string.ascii_uppercase:
+        try:
+            if Path(f"{d}:\\").exists():
+                out.append(f"{d}:\\")
+        except OSError:              # locked (BitLocker) or empty drives raise instead of returning False
+            continue
+    return out
+
+
+@router.get("/fs/places")
+def fs_places():
+    """Starting points for the folder picker: the usual user folders that exist here, then the drives.
+    OneDrive can hold the real Desktop and Documents on Windows, so both locations are offered."""
+    home = Path.home()
+    roots = [("", home)]
+    one = os.environ.get("OneDrive")
+    if one:
+        roots.append(("OneDrive ", Path(one)))
+    out = [{"name": "Home", "path": str(home), "kind": "home"}]
+    if one and Path(one).is_dir():
+        out.append({"name": "OneDrive", "path": one, "kind": "folder"})
+    for prefix, root in roots:
+        for n in ("Desktop", "Documents", "Downloads"):
+            if (root / n).is_dir():
+                out.append({"name": prefix + n, "path": str(root / n), "kind": "folder"})
+    out += [{"name": d, "path": d, "kind": "drive"} for d in _drives()] or [{"name": "/", "path": "/", "kind": "drive"}]
+    return out
+
+
 @router.get("/fs/list")
 def fs_list(path: str = Query("", description="folder to list; empty lists drives (Windows) or /")):
     """Folder browser for choosing data. Directories and files with a known extension only."""
+    path = path.strip().strip('"').strip()          # Explorer's "Copy as path" adds quotes
     if not path:
         if os.name == "nt":
-            drives = [f"{d}:\\" for d in string.ascii_uppercase if Path(f"{d}:\\").exists()]
-            return {"path": "", "parent": None, "dirs": [{"name": d, "path": d} for d in drives], "files": []}
+            return {"path": "", "parent": None, "dirs": [{"name": d, "path": d} for d in _drives()], "files": []}
         path = "/"
     p = Path(path)
-    if not p.is_dir():
-        raise ApiError(404, "NOT_A_FOLDER", f"not a folder: {path}")
+    try:
+        if p.is_file():
+            p = p.parent
+        if not p.is_dir():
+            raise ApiError(404, "NOT_A_FOLDER", f"not a folder: {path}")
+    except OSError as e:
+        raise ApiError(403, "CANNOT_READ", f"cannot read {path}", detail=str(e))
     exts = {e for r in READERS.values() for e in r.extensions}
     dirs, files = [], []
     try:
         for c in sorted(p.iterdir(), key=lambda x: x.name.lower()):
             try:
-                if c.is_symlink():
+                if c.is_symlink() or c.name.startswith((".", "$")):
                     continue
                 if c.is_dir():
                     dirs.append({"name": c.name, "path": str(c)})
@@ -76,5 +114,7 @@ def fs_list(path: str = Query("", description="folder to list; empty lists drive
                 continue
     except PermissionError:
         raise ApiError(403, "PERMISSION_DENIED", f"cannot read {path}")
-    parent = str(p.parent) if p.parent != p else None
+    except OSError as e:
+        raise ApiError(403, "CANNOT_READ", f"cannot read {path}", detail=str(e))
+    parent = str(p.parent) if p.parent != p else ("" if os.name == "nt" else None)
     return {"path": str(p), "parent": parent, "dirs": dirs, "files": files}

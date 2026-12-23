@@ -27,17 +27,17 @@ TRX_RANGE_K = (30.0, 500.0)      # TRX_OUTLIER outside this median T_rx (spec 03
 
 
 class CalibrationSettings(BaseModel):
-    t_hot_k: float = Field(270.0, gt=0, description="Brightness temperature of the hot load (ground), K. An estimate unless measured: 0.9 x 295 K + 0.1 x 10 K.")
-    t_cold_k: float = Field(15.0, gt=0, description="Temperature seen on the cold field, K: CMB 2.7 + continuum about 1 + atmosphere about 2.6 + spillover 5-10. An estimate unless measured.")
-    load_temps_measured: bool = Field(False, description="Tick when t_hot_k and t_cold_k are measured values; removes the 'assumed' notice.")
-    hot_file: str | None = Field(None, description="File id of the hot load. Empty = nearest in time to the middle of the sky files.")
-    cold_file: str | None = Field(None, description="File id of the cold field. Empty = nearest in time to the middle of the sky files.")
-    gain_smoothing_khz: float = Field(70.0, gt=0, description="Savitzky-Golay window applied to the hot and cold spectra before forming the gain, kHz (rounded to an odd number of channels).")
-    gain_smoothing_order: int = Field(3, ge=1, le=5, description="Savitzky-Golay polynomial order.")
-    remove_cold_hi: bool = Field(True, description="Interpolate the cold field's own local H I out of the cold reference.")
-    cold_hi_mask_kms: float = Field(40.0, gt=0, description="|v_LSR| range of the cold field treated as local H I, km/s.")
-    cold_hi_interp_order: int = Field(3, ge=0, le=5, description="Polynomial order across that gap, applied to cold / smoothed hot.")
-    dc_fill: Literal["linear", "none"] = Field("linear", description="linear: fill the DC region of each calibrated sky spectrum with a straight line from its neighbours. none: leave it.")
+    t_hot_k: float = Field(270.0, gt=0, title="Hot load (K)", description="Brightness temperature of the hot load (ground), K. An estimate unless measured: 0.9 x 295 K + 0.1 x 10 K.")
+    t_cold_k: float = Field(15.0, gt=0, title="Cold sky (K)", description="Temperature seen on the cold field, K: CMB 2.7 + continuum about 1 + atmosphere about 2.6 + spillover 5-10. An estimate unless measured.")
+    load_temps_measured: bool = Field(False, title="Temperatures were measured", description="Tick when t_hot_k and t_cold_k are measured values; removes the 'assumed' notice.")
+    hot_file: str | None = Field(None, title="Hot recording", description="File id of the hot load. Empty = nearest in time to the middle of the sky files.")
+    cold_file: str | None = Field(None, title="Cold recording", description="File id of the cold field. Empty = nearest in time to the middle of the sky files.")
+    gain_smoothing_khz: float = Field(70.0, gt=0, title="Gain smoothing (kHz)", description="Savitzky-Golay window applied to the hot and cold spectra before forming the gain, kHz (rounded to an odd number of channels).")
+    gain_smoothing_order: int = Field(3, ge=1, le=5, title="Gain smoothing order", description="Savitzky-Golay polynomial order.")
+    remove_cold_hi: bool = Field(True, title="Remove H I from cold sky", description="Interpolate the cold field's own local H I out of the cold reference.")
+    cold_hi_mask_kms: float = Field(40.0, gt=0, title="Cold sky H I range (km/s)", description="|v_LSR| range of the cold field treated as local H I, km/s.")
+    cold_hi_interp_order: int = Field(3, ge=0, le=5, title="Cold sky fill order", description="Polynomial order across that gap, applied to cold / smoothed hot.")
+    dc_fill: Literal["linear", "none"] = Field("linear", title="DC fill", description="linear: fill the DC region of each calibrated sky spectrum with a straight line from its neighbours. none: leave it.")
 
 
 def smooth_channels(freqs: np.ndarray, width_hz: float) -> int:

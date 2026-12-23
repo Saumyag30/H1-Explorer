@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layerWeights } from "../SkyView";
+import { layerWeights } from "../textures";
 
 const hi = { id: "hi", label: "H I", file: "a", width: 2, height: 1, credit: "c" } as const;
 const opt = { id: "optical", label: "O", file: "b", width: 2, height: 1, credit: "d" } as const;

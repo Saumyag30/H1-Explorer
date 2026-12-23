@@ -1,5 +1,10 @@
 # 09 UI: shell, design system, shared components, state
 
+> **Changed 2026-12-23 at saumya's request.** Sections 1 and 2 below describe the first layout. The app now has the Milky Way filling the
+> whole page behind every step (`sky/SkyStage.tsx`), an icon dock on the left, one floating panel on the right that can be hidden, a strip of
+> observations and the sky controls at the bottom, and pop-ups for tables, settings, flags and the folder picker. Fonts are Jost, IBM Plex Sans
+> and IBM Plex Mono (bundled). Observations are named by Galactic position; the full file name is shown beside it. Data colours keep their meaning.
+
 Folder: `frontend/src/`
 
 ## 1. Layout (desktop first, minimum 1280 x 720; works up to 4K)

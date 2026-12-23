@@ -13,18 +13,25 @@ export function Rfi4b() {
   const chData = useMemo(() => (a ? [{ type: "scatter", mode: "lines", x: xValues(a.freqs_hz, a.center_freq, mode), y: a.rfi.clipped_per_channel.map((v) => 100 * v), line: { color: "#fbbf24", width: 1 } }] as any[] : []), [a, mode]);
   if (!a) return <div><FilePicker {...sel} /><NotRun message={message} /></div>;
   const dropped = a.rfi.rows_kept.filter((k) => !k).length;
+  const n = a.rfi.rows_kept.length, used = 100 * (1 - a.rfi.flagged_fraction), k = a.settings.rfi_nsigma;
   return (
     <div>
-      <div className="row" style={{ marginBottom: 12 }}><FilePicker {...sel} />
-        <span className="pill info">{dropped} of {a.rfi.rows_kept.length} chunks dropped</span>
-        <span className="pill info">{(100 * a.rfi.flagged_fraction).toFixed(2)} % of cells not used</span></div>
-      <div className="grid2">
-        <div className="card"><h3>Cells clipped per time chunk</h3>
-          <PlotPanel height={240} data={rowData} layout={{ xaxis: { title: { text: "time since file start (s)" }, gridcolor: "#26304a" }, yaxis: { title: { text: "% of cells clipped" }, gridcolor: "#26304a" }, bargap: 0.1 }} />
-          <div className="muted">Red bars are chunks removed whole ({a.settings.rfi_row_reject ? `more than ${a.settings.rfi_nsigma} robust sigma from the median band power` : "row rejection is off"}).</div></div>
-        <div className="card"><h3>Cells clipped per channel</h3>
-          <PlotPanel height={240} data={chData} layout={{ xaxis: { title: { text: xTitle(mode) }, gridcolor: "#26304a" }, yaxis: { title: { text: "% of kept chunks clipped" }, gridcolor: "#26304a" } }} />
-          <div className="muted">Single (chunk, channel) cells more than {a.settings.rfi_nsigma} robust sigma from that channel's median are left out of the average. Settings are on tab 4a.</div></div>
+      <div className="bar"><FilePicker {...sel} />
+        </div>
+      <div className="explain">
+        <p><b>{used.toFixed(2)} % of this recording is used.</b> {dropped === 0 ? "No time slice was removed" : `${dropped} of ${n} time slices were removed`}, and {(100 * a.rfi.flagged_fraction).toFixed(2)} % of the data was left out in total.</p>
+        <p>The recording is cut into {n} time slices of {a.settings.chunk_s} s, and each slice becomes one spectrum. Hydrogen stays the same from slice to slice, but a phone, a radar or a switch comes and goes. So anything that suddenly jumps is treated as interference and kept out of the average:</p>
+        <ul><li><b>Slice removed:</b> the overall power level of a slice jumps, so that slice is not used at all.</li>
+          <li><b>Single value skipped:</b> one frequency jumps in one slice, so only that value is skipped and the rest of the slice is kept.</li></ul>
+        <p>Interference that is always on does not jump, so this step cannot catch it. The Masks tab deals with that.</p>
+      </div>
+      <div className="even">
+        <div className="card"><h3>When: values skipped in each time slice</h3>
+          <PlotPanel height={240} data={rowData} layout={{ xaxis: { title: { text: "time since file start (s)" }, gridcolor: "rgba(255,255,255,.09)" }, yaxis: { title: { text: "% of values skipped" }, gridcolor: "rgba(255,255,255,.09)" }, bargap: 0.1 }} />
+          <div className="muted">A red bar at 100 % is a slice removed whole{a.settings.rfi_row_reject ? `: its overall power level is ${k} robust sigma or more from the median slice` : " (switched off in the settings)"}.</div></div>
+        <div className="card"><h3>Where: slices skipped at each frequency</h3>
+          <PlotPanel height={240} data={chData} layout={{ xaxis: { title: { text: xTitle(mode) }, gridcolor: "rgba(255,255,255,.09)" }, yaxis: { title: { text: "% of slices skipped" }, gridcolor: "rgba(255,255,255,.09)" } }} />
+          <div className="muted">{a.settings.rfi_cell_clip ? `A value is skipped when it is ${k} robust sigma or more from the median of its own frequency.` : "Skipping single values is switched off in the settings."} One skipped slice is {(100 / Math.max(1, n - dropped)).toFixed(1)} %. A tall, isolated spike marks a frequency with repeated interference. The settings are on the FFT tab.</div></div>
       </div>
     </div>
   );

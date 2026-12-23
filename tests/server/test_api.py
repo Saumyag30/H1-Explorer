@@ -157,6 +157,30 @@ def test_fs_list(client, data_dir, tmp_path):
     assert client.get("/api/fs/list", headers=H, params={"path": str(data_dir / "nope")}).status_code == 404
 
 
+def test_fs_list_accepts_quoted_and_file_paths(client, data_dir):
+    q = client.get("/api/fs/list", headers=H, params={"path": f'"{data_dir}"'}).json()
+    assert q["path"] == str(data_dir) and len(q["files"]) == 5
+    f = client.get("/api/fs/list", headers=H, params={"path": q["files"][0]["path"]}).json()
+    assert f["path"] == str(data_dir)
+
+
+def test_fs_places_exist(client):
+    places = client.get("/api/fs/places", headers=H).json()
+    assert places[0]["kind"] == "home" and any(p["kind"] == "drive" for p in places)
+    for p in places:
+        assert client.get("/api/fs/list", headers=H, params={"path": p["path"]}).status_code == 200
+
+
+def test_recent_sessions(client, data_dir, tmp_path, monkeypatch):
+    monkeypatch.setattr("h1explorer.server.routes.session.default_workspace", lambda n: tmp_path / n)
+    assert client.get("/api/session/recent", headers=H).json() == []
+    new_session(client, data_dir, tmp_path)                     # saved in tmp_path/ws
+    (tmp_path / "broken").mkdir(); (tmp_path / "broken" / "session.json").write_text("{")
+    r = client.get("/api/session/recent", headers=H).json()
+    assert len(r) == 1 and r[0]["n_files"] == 5 and r[0]["data_dir"] == str(data_dir)
+    assert client.post("/api/session/open", headers=H, json={"path": r[0]["path"]}).status_code == 200
+
+
 def test_sky_context(client, data_dir, tmp_path):
     new_session(client, data_dir, tmp_path)
     one = client.get("/api/sky/context", headers=H, params={"time": "2026-10-27T13:30:00"}).json()
