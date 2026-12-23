@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { ApiFailure, get, post, streamJobEvents } from "../api/client";
-import type { JobEvent } from "../api/types";
+import type { JobEvent, SessionView } from "../api/types";
 import { useApp } from "./app";
 
 interface ProcessState {
@@ -19,7 +19,10 @@ interface ProcessState {
 const fail = (e: unknown) => (e instanceof ApiFailure ? { message: e.body.message, detail: e.body.detail } : { message: String(e), detail: null });
 
 export const useProcess = create<ProcessState>((set, getS) => {
-  const bump = () => set((s) => ({ version: s.version + 1 }));
+  const bump = () => {
+    set((s) => ({ version: s.version + 1 }));
+    void get<SessionView>("/session").then((view) => useApp.setState({ view })).catch(() => undefined);     // what is out of date changed too
+  };
   const guard = async (label: string, fn: () => Promise<void>) => {
     set({ running: label, error: null });
     try { await fn(); } catch (e) { set({ error: fail(e) }); } finally { set({ running: null }); }

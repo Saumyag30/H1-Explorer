@@ -25,5 +25,5 @@ export function PlotPanel({ data, layout, height = 260, onPointClick }: {
     ro.observe(ref.current!); return () => ro.disconnect();
   }, []);
   useEffect(() => () => { if (ref.current) Plotly.purge(ref.current); }, []);
-  return <div ref={ref} />;
+  return <div ref={ref} style={{ height }} />;      // Plots.resize drops layout.height and reads the element, so the element must have it
 }
