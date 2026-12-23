@@ -9,12 +9,18 @@ from pydantic import BaseModel, ValidationError
 from h1explorer.core.constants import GALACTIC_CONSTANTS
 from h1explorer.core.io.profile import InstrumentProfile, bundled_profiles, load_profile
 from h1explorer.core.pipeline import STEP_ORDER, downstream
+from h1explorer.core.calibration import CalibrationSettings
+from h1explorer.core.components import ComponentSettings
+from h1explorer.core.line import LineSettings
 from h1explorer.core.pointing import PointingSettings
+from h1explorer.core.spectra import SpectraSettings
 from h1explorer.server.deps import ApiError, need_session, state
 
 router = APIRouter(prefix="/session")
 
-SETTINGS_MODELS: dict[str, type[BaseModel]] = {"pointing": PointingSettings}
+SETTINGS_MODELS: dict[str, type[BaseModel]] = {
+    "pointing": PointingSettings, "spectra": SpectraSettings, "calibration": CalibrationSettings,
+    "line": LineSettings, "components": ComponentSettings}
 
 
 class NewSession(BaseModel):
@@ -33,7 +39,10 @@ class OpenSession(BaseModel):
 def _view(st) -> dict[str, Any]:
     s = st.store.session
     schemas = {k: m.model_json_schema() for k, m in SETTINGS_MODELS.items()}
-    return {"session": s.model_dump(mode="json"), "settings_schemas": schemas,
+    from h1explorer.server import processing as P
+    effective = {"spectra": P.spectra_settings(st).model_dump(mode="json"), "calibration": P.calibration_settings(st).model_dump(mode="json"),
+                 "line": P.line_settings(st).model_dump(mode="json")}
+    return {"session": s.model_dump(mode="json"), "settings_schemas": schemas, "settings_effective": effective,
             "stale": sorted(st.stale), "constants": {k: list(v) for k, v in GALACTIC_CONSTANTS.items()},
             "missing_files": st.store.missing_files()}
 
@@ -51,7 +60,7 @@ def new(body: NewSession, request: Request):
         raise ApiError(404, "FOLDER_NOT_FOUND", str(e))
     except ValueError as e:
         raise ApiError(422, "BAD_REQUEST", str(e))
-    st.pointing.clear()
+    st.clear_results()
     st.stale = set()
     out = _view(st)
     out["skipped"] = [{"path": str(p), "reason": r} for p, r in skipped]
@@ -67,7 +76,7 @@ def open_(body: OpenSession, request: Request):
         raise ApiError(404, "SESSION_NOT_FOUND", f"no such file: {body.path}")
     except ValueError as e:
         raise ApiError(422, "BAD_SESSION", str(e))
-    st.pointing.clear()
+    st.clear_results()
     st.stale = set(STEP_ORDER[1:])
     return _view(st)
 
@@ -97,7 +106,7 @@ def patch_settings(step: str, values: dict[str, Any], request: Request):
 def undo(request: Request):
     st = need_session(request)
     ok = st.store.undo()
-    st.pointing.clear()
+    st.clear_results()
     return {"done": ok, **_view(st)}
 
 
@@ -105,5 +114,5 @@ def undo(request: Request):
 def redo(request: Request):
     st = need_session(request)
     ok = st.store.redo()
-    st.pointing.clear()
+    st.clear_results()
     return {"done": ok, **_view(st)}
