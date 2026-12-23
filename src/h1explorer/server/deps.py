@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import secrets
+from typing import Any
 
 from fastapi import HTTPException, Request
 
 from h1explorer.core.pointing import PointingResult
 from h1explorer.core.session import SessionStore
+from h1explorer.server.jobs import JobManager
 
 
 class ApiError(Exception):
@@ -20,8 +22,20 @@ class State:
     def __init__(self, token: str) -> None:
         self.token = token
         self.store = SessionStore()
+        self.jobs = JobManager()
         self.pointing: dict[str, PointingResult] = {}
+        self.spectra: dict[str, Any] = {}        # file id -> processing.SpectraEntry
+        self.calibration: Any = None             # processing.CalibrationEntry
+        self.line: dict[str, dict] = {}          # file id -> line result
         self.stale: set[str] = set()
+
+    def clear_results(self) -> None:
+        for j in self.jobs.list():
+            self.jobs.cancel(j["id"])
+        self.pointing.clear()
+        self.spectra.clear()
+        self.calibration = None
+        self.line.clear()
 
 
 def require_token(request: Request) -> None:

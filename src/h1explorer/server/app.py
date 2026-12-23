@@ -10,7 +10,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from h1explorer.server.deps import ApiError, State, require_token
-from h1explorer.server.routes import files, meta, pointing, session
+from h1explorer.server.routes import files, meta, pointing, processing, session
 
 
 def create_app(token: str, web_dir: Path | None = None) -> FastAPI:
@@ -33,7 +33,7 @@ def create_app(token: str, web_dir: Path | None = None) -> FastAPI:
         return JSONResponse(status_code=500, content=dict(
             error_code="INTERNAL", message=str(exc), detail="".join(traceback.format_exception(exc)), step=None, target=None))
 
-    for module in (meta, session, files, pointing):
+    for module in (meta, session, files, pointing, processing):
         app.include_router(module.router, prefix="/api", dependencies=[Depends(require_token)])
 
     if web_dir is not None and web_dir.is_dir():
