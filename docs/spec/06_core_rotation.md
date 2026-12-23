@@ -54,7 +54,7 @@ Settings shown with these defaults and their reasons (copy the notebook comments
 ## 7. Reference curves (references.py)
 - Clemens 1985 piecewise polynomials for (8.5, 220) and (10, 250): port `_CLEMENS` and `clemens1985` exactly; constant 234.88 (or 264.76) beyond 1.6 R0.
 - Eilers et al. 2019: Theta = 229 - 1.7 (R - 8.122), valid 5-25 kpc (draw dashed outside).
-- Reid et al. 2019: flat 236 km/s with slope from their fit (to confirm exact slope before coding; see 14).
+- Reid et al. 2019: the two-parameter universal curve of Persic, Salucci & Stel (1996) with a2 = 0.96, a3 = 1.62, R0 = 8.15 kpc (their fit A5 and Appendix B). Confirmed against their Table 4: 237.16, 236.23 and 223.92 km/s at 6.75, 8.00 and 20.00 kpc.
 Each curve object: key, label, constants it belongs to, valid R range, citation.
 
 ## 8. Later methods (registry placeholders, not v1)

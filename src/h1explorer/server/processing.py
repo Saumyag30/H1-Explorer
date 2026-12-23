@@ -22,6 +22,8 @@ from h1explorer.core.line import (LineSettings, band_cut_flag, choose_baseline_w
 from h1explorer.core.masks import Masks, build_masks
 from h1explorer.core.models import Flag
 from h1explorer.core.provenance import make_provenance
+from h1explorer.core.rotation import METHODS, REFERENCES, OuterSettings, PointingSpectrum, RotationSettings, TangentSettings
+from h1explorer.core.constants import C_KMS, F0_HZ
 from h1explorer.core.spectra import AvgSpec, SpectraSettings, cached_dynamic_spectrum, robust_average
 from h1explorer.server.deps import ApiError, State
 
@@ -233,3 +235,59 @@ def run_line(st: State, file_ids: list[str] | None) -> list[str]:
         done.append(fid)
     st.stale.discard("line")
     return done
+
+
+# --- rotation ---------------------------------------------------------------------------------------
+
+REFERENCE_R_KPC = np.round(np.arange(0.25, 20.01, 0.05), 2)
+
+
+def rotation_settings(st: State) -> RotationSettings:
+    return RotationSettings.model_validate({"constants": st.store.constants_key, **st.store.session.settings.get("rotation", {})})
+
+
+def tangent_settings(st: State) -> TangentSettings:
+    s = TangentSettings.model_validate(st.store.session.settings.get("tangent", {}))
+    return s if s.pointing_error_deg is not None else s.model_copy(update={"pointing_error_deg": st.store.profile.antenna.pointing_error_deg})
+
+
+def outer_settings(st: State) -> OuterSettings:
+    return OuterSettings.model_validate(st.store.session.settings.get("outer", {}))
+
+
+def rotation_settings_all(st: State) -> dict[str, dict]:
+    return {"rotation": rotation_settings(st).model_dump(mode="json"), "tangent": tangent_settings(st).model_dump(mode="json"),
+            "outer": outer_settings(st).model_dump(mode="json")}
+
+
+def run_rotation(st: State, method: str, file_ids: list[str] | None) -> dict[str, Any]:
+    m = METHODS.get(method)
+    if m is None:
+        raise ApiError(404, "UNKNOWN_METHOD", f"no rotation method {method!r}", step="rotation")
+    ids = list(st.line) if file_ids is None else file_ids
+    if not ids:
+        raise ApiError(409, "NO_LINE", "run the line step first, and choose at least one pointing", step="line")
+    dc_half = spectra_settings(st).dc_mask_khz * 1e3 / F0_HZ * C_KMS
+    pointings = []
+    for fid in ids:
+        r, p = st.line.get(fid), st.pointing.get(fid)
+        if r is None or p is None:
+            raise ApiError(409, "NO_LINE", "run the line step for this pointing first", step="line", target=fid)
+        pointings.append(PointingSpectrum(fid, r["l_deg"], p.summary["b_deg"], r["v"], r["T_smooth"], r["usable"], r["rms_k"], r["v_dc"], dc_half, r["components"]))
+    rs = rotation_settings(st)
+    ms = tangent_settings(st) if m.settings_step == "tangent" else outer_settings(st)
+    res = m.run(pointings, rs.resolve(), ms)
+    formula = (r"R=R_0|\sin l|,\; \Theta=\pm V_t+(V_0+\Delta V)|\sin l|" if m.settings_step == "tangent" else
+               r"R^2=R_0^2+d^2\cos^2 b-2R_0 d\cos b\cos l,\; \Theta=\frac{R}{R_0}\left(\frac{v}{\sin l\cos b}+V_0\right)")
+    prov = make_provenance(m.run, settings={**rs.model_dump(), **ms.model_dump()}, inputs=dict(pointings=ids), formula=formula, references=list(m.references))
+    c = res.constants
+    st.rotation = dict(
+        method=method, file_ids=ids, constants=dict(key=c.key, r0_kpc=c.r0_kpc, v0_kms=c.v0_kms, lsr_peculiar_kms=c.lsr_peculiar_kms),
+        points=res.points, details=res.details, flags=[f.model_dump(mode="json") for f in res.flags], provenance=prov.model_dump(mode="json"))
+    st.stale.discard("rotation")
+    return st.rotation
+
+
+def reference_curves() -> list[dict[str, Any]]:
+    return [dict(key=c.key, label=c.label, constants=c.constants, valid_r_kpc=list(c.valid_r_kpc), citation=c.citation,
+                 r_kpc=REFERENCE_R_KPC.tolist(), theta_kms=np.round(c.theta(REFERENCE_R_KPC), 2).tolist()) for c in REFERENCES.values()]

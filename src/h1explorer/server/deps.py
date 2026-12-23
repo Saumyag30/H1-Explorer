@@ -27,6 +27,7 @@ class State:
         self.spectra: dict[str, Any] = {}        # file id -> processing.SpectraEntry
         self.calibration: Any = None             # processing.CalibrationEntry
         self.line: dict[str, dict] = {}          # file id -> line result
+        self.rotation: dict | None = None        # last rotation run
         self.stale: set[str] = set()
 
     def clear_results(self) -> None:
@@ -36,6 +37,7 @@ class State:
         self.spectra.clear()
         self.calibration = None
         self.line.clear()
+        self.rotation = None
 
 
 def require_token(request: Request) -> None:
