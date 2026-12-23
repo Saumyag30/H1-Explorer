@@ -20,10 +20,10 @@ router = APIRouter()
 MAX_WF_ROWS, MAX_WF_COLS = 256, 512
 
 
-def _r(a, nd: int = 6) -> list:
-    """JSON list with NaN as null."""
+def _r(a, sig: int = 7) -> list:
+    """JSON list rounded to `sig` significant digits (not decimals: gains are about 1e-8), NaN as null."""
     a = np.asarray(a, dtype=np.float64)
-    return [None if not np.isfinite(x) else round(float(x), nd) for x in a]
+    return [None if not np.isfinite(x) else float(f"{x:.{sig}g}") for x in a]
 
 
 class RunBody(BaseModel):
@@ -104,11 +104,11 @@ def spectra_average(file_id: str, request: Request):
     st = need_session(request)
     e = _spec(st, file_id)
     m = e.masks
-    return dict(file_id=file_id, freqs_hz=_r(e.freqs, 3), power=_r(e.avg.mean, 8), center_freq=e.center_freq, sample_rate=e.sample_rate,
+    return dict(file_id=file_id, freqs_hz=_r(e.freqs, 13), power=_r(e.avg.mean), center_freq=e.center_freq, sample_rate=e.sample_rate,
                 masks=dict(edge_ok=m.edge_ok.tolist(), dc_ok=m.dc_ok.tolist(), spur_ok=m.spur_ok.tolist(), usable=m.usable.tolist()),
-                rfi=dict(rows_kept=e.avg.rows_kept.tolist(), clipped_per_row=_r(e.avg.clipped_per_row, 4),
-                         clipped_per_channel=_r(e.avg.clipped_per_channel, 4), flagged_fraction=e.avg.flagged_fraction),
-                times_s=_r(e.times, 3), flags=[f.model_dump(mode="json") for f in e.avg.flags], cache_hit=e.cache_hit, settings=e.settings,
+                rfi=dict(rows_kept=e.avg.rows_kept.tolist(), clipped_per_row=_r(e.avg.clipped_per_row),
+                         clipped_per_channel=_r(e.avg.clipped_per_channel), flagged_fraction=e.avg.flagged_fraction),
+                times_s=_r(e.times), flags=[f.model_dump(mode="json") for f in e.avg.flags], cache_hit=e.cache_hit, settings=e.settings,
                 stale="spectra" in st.stale)
 
 
@@ -134,7 +134,7 @@ def spectra_waterfall(file_id: str, request: Request):
 def diagnostic(request: Request):
     st = need_session(request)
     d = P.compute_diagnostic(st)
-    return dict(d, offset_khz=_r(d["offset_khz"], 4), ratio=_r(d["ratio"], 6))
+    return dict(d, offset_khz=_r(d["offset_khz"]), ratio=_r(d["ratio"]))
 
 
 # --- calibration ----------------------------------------------------------------------------------------
@@ -155,8 +155,8 @@ def calibration(request: Request):
     if ce is None:
         raise ApiError(404, "NO_RESULT", "run the calibration step first", step="calibration")
     c = ce.cal
-    return dict(freqs_hz=_r(c.freqs, 3), valid=c.valid.tolist(), gain=_r(c.gain, 8), t_rx=_r(c.t_rx, 3), hot_smooth=_r(c.hot_smooth, 8),
-                cold_raw=_r(c.cold_raw, 8), cold_ref=_r(c.cold_ref, 8), cold_smooth=_r(c.cold_smooth, 8), cold_hi_mask=c.cold_hi_mask.tolist(),
+    return dict(freqs_hz=_r(c.freqs, 13), valid=c.valid.tolist(), gain=_r(c.gain), t_rx=_r(c.t_rx), hot_smooth=_r(c.hot_smooth),
+                cold_raw=_r(c.cold_raw), cold_ref=_r(c.cold_ref), cold_smooth=_r(c.cold_smooth), cold_hi_mask=c.cold_hi_mask.tolist(),
                 t_rx_median=c.t_rx_median, y_factor=c.y_factor, t_hot=c.t_hot, t_cold=c.t_cold, hot_id=ce.hot_id, cold_id=ce.cold_id,
                 sensitivity=ce.sensitivity, flags=[f.model_dump(mode="json") for f in c.flags], provenance=ce.provenance,
                 settings=ce.settings.model_dump(), stale="calibration" in st.stale)
@@ -179,7 +179,7 @@ def line(file_id: str, request: Request):
         raise ApiError(404, "NO_RESULT", "run the line step first", step="line", target=file_id)
     out = {k: v for k, v in r.items() if not isinstance(v, np.ndarray)}
     for k in ("v", "T_cal", "baseline", "T_line", "T_smooth"):
-        out[k] = _r(r[k], 5)
+        out[k] = _r(r[k])
     out["usable"], out["base_mask"] = r["usable"].tolist(), r["base_mask"].tolist()
     out["stale"] = "line" in st.stale
     return out
