@@ -1,0 +1,33 @@
+/* the 21 cm lesson: a dark theatre over the whole page, text on the right */
+.lesson { position: absolute; inset: 0; z-index: 2; background: radial-gradient(90% 80% at 38% 42%, #0b1630 0%, #060b18 55%, #03050a 100%); overflow: hidden; animation: fade .4s; --side: clamp(340px, 27vw, 440px); }
+.full3d { position: absolute; inset: 0; animation: fade .6s; } .disc3d { position: absolute; left: 0; top: 0; width: 62%; height: 100%; animation: fade .6s; }
+.theatre { position: absolute; left: 112px; right: calc(var(--side) + 40px); top: 70px; bottom: 196px; container-type: size; display: grid; place-items: center; }
+.screen { position: relative; width: min(100cqw, calc(100cqh * 1000 / 620)); aspect-ratio: 1000 / 620; }
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: var(--text); }
+.scene text { font: 20px var(--font); paint-order: stroke; stroke: rgba(4, 8, 18, .8); stroke-width: 4px; stroke-linejoin: round; } .scene text:not([fill]) { fill: var(--text); }
+.scene .l { font: 500 27px var(--display); } .scene .s { font-size: 16.500px; } .scene text.dim { fill: var(--muted); } .scene .num { font-variant-numeric: tabular-nums; }
+.deck { position: absolute; left: 112px; right: calc(var(--side) + 40px); bottom: 22px; display: grid; gap: 10px; justify-items: center; }
+.caption { min-height: 60px; max-width: 46ch; display: grid; place-items: center; text-align: center; font: 400 21px/1.35 var(--display); text-wrap: balance; text-shadow: 0 0 10px #000, 0 0 4px #000; }
+.knobs { min-height: 38px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 16px; } .knobs label { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.lesson input[type=range] { width: 200px; } .lesson input[type=range]::-webkit-slider-runnable-track { background: rgba(255, 255, 255, .28); } .lesson input[type=range]::-moz-range-track { background: rgba(255, 255, 255, .28); }
+.transport { width: 100%; max-width: 900px; display: flex; align-items: center; gap: 12px; } .transport .play { background: var(--text); color: #060a14; border-radius: 50%; width: 44px; min-height: 44px; } .transport .play:hover { background: var(--accent); }
+.clock { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.reel { position: relative; flex: 1; display: flex; } .lesson .reel input { width: 100%; margin: 0; position: relative; z-index: 1; }
+.lesson .reel input::-webkit-slider-runnable-track { background: linear-gradient(90deg, var(--accent) var(--p), rgba(255, 255, 255, .22) var(--p)); } .lesson .reel input::-moz-range-track { background: linear-gradient(90deg, var(--accent) var(--p), rgba(255, 255, 255, .22) var(--p)); }
+.reel i { position: absolute; top: 5px; width: 2px; height: 12px; background: var(--text); opacity: .6; pointer-events: none; }
+.seg { display: flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; } .seg button { border: 0; border-radius: 0; background: none; min-height: 34px; padding: 4px 11px; color: var(--muted); } .seg button.on { background: rgba(127, 233, 255, .18); color: var(--accent); }
+.reading { position: absolute; z-index: 3; right: 16px; top: 74px; bottom: 22px; width: var(--side); display: flex; flex-direction: column; background: rgba(8, 12, 22, .84); }
+.chapters { display: flex; justify-content: space-between; padding: 12px 18px 10px; border-bottom: 1px solid var(--border); } .chapters button { width: 34px; min-height: 34px; padding: 0; border-radius: 50%; border-color: transparent; background: none; color: var(--muted); } .chapters button.on { background: var(--accent); color: #060a14; font-weight: 600; }
+.prose { flex: 1; overflow-y: auto; padding: 20px 22px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .25) transparent; } .prose > p { margin-top: 13px; line-height: 1.58; } .prose h2 { font-size: 28px; text-wrap: balance; }
+.uses { margin-top: 12px; padding: 9px 12px; border-radius: 10px; background: rgba(255, 226, 184, .1); color: var(--star); font-size: 14px; } .uses select { margin-top: 7px; color: var(--text); }
+.prose details { border-top: 1px solid var(--border); padding: 11px 0; } .prose details:first-of-type { margin-top: 20px; } .prose details p { margin: 10px 0; } .prose summary { color: var(--text); }
+.tex { overflow-x: auto; overflow-y: hidden; padding: 6px 0; } .tex .katex-display { margin: 0; } .refs li, .transcript li { font-size: 14px; color: var(--muted); padding: 5px 0; } .transcript li { display: grid; grid-template-columns: 46px 1fr; color: var(--text); }
+.reading footer { display: flex; gap: 10px; padding: 14px 18px; border-top: 1px solid var(--border); } .reading footer button { flex: 1 1 auto; padding-inline: 10px; white-space: nowrap; }
+.history { position: absolute; inset: 0; display: grid; grid-template-columns: 100%; align-items: center; overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent); }
+.history ol { display: flex; position: relative; left: 50%; width: max-content; padding-top: 0; } .history ol::before { content: ""; position: absolute; left: 0; right: 0; top: 108px; height: 1px; background: var(--star); opacity: .5; }
+.history li { position: relative; width: 300px; padding: 0 24px; opacity: .42; } .history li.on { opacity: 1; } .history li.past { opacity: .62; }
+.history b { display: block; font: 400 62px/80px var(--display); color: var(--star); } .history li i { position: absolute; left: 24px; top: 102px; width: 13px; height: 13px; border-radius: 50%; background: var(--bg); border: 2px solid var(--star); } .history li.on i { background: var(--star); box-shadow: 0 0 18px var(--star); }
+.history h3 { margin-top: 52px; font-size: 19px; } .history p { line-height: 1.5; }
+.lessonlink { margin: -2px 0 10px; font-size: 14px; }
+.step-learn .toasts { top: 70px; }
+@media (max-height: 800px) { .theatre { bottom: 176px; } .caption { min-height: 54px; font-size: 19px; } .deck { gap: 6px; bottom: 16px; } }

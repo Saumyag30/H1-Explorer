@@ -7,6 +7,8 @@ interface ProcessState {
   jobs: Record<string, JobEvent>;
   version: number;          // bumped when a result changes; plots refetch on it
   running: string | null;
+  tab: string;               // open stage of the Spectra step
+  setTab: (tab: string) => void;
   error: { message: string; detail: string | null } | null;
   listen: () => () => void;
   runSpectra: (fileIds?: string[]) => Promise<void>;
@@ -40,7 +42,8 @@ export const useProcess = create<ProcessState>((set, getS) => {
     bump();
   };
   return {
-    jobs: {}, version: 0, running: null, error: null,
+    jobs: {}, version: 0, running: null, error: null, tab: "a",
+    setTab: (tab) => set({ tab }),
     clearError: () => set({ error: null }),
     listen: () => streamJobEvents((ev) => set((s) => ({ jobs: { ...s.jobs, [ev.id]: ev } }))),
     runSpectra: (ids) => guard("Computing spectra", () => spectra(ids)),

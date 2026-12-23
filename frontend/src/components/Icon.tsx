@@ -12,6 +12,7 @@ const P: Record<string, JSX.Element> = {
   home: <path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
   up: <path d="M12 19V5M6 11l6-6 6 6" />,
+  play: <path d="M7 4.500l12 7.500-12 7.500z" fill="currentColor" />, pause: <path d="M8 5v14M16 5v14" strokeWidth={3} />,
   left: <path d="M15 5l-7 7 7 7" />, right: <path d="M9 5l7 7-7 7" />,
   undo: <path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-4" />, redo: <path d="M16 5l4 4-4 4M20 9H10a5 5 0 000 10h4" />,
   flag: <path d="M6 21V4h11l-2.500 4L17 12H6" />,

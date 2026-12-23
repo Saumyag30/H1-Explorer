@@ -19,4 +19,4 @@
 - Licence and redistribution terms of each bundled asset (11 section 4; 13 section 5).
 - edge_fraction at 4 MS/s (only verified at 2.4 MS/s).
 - Default emission ranges for quadrants III and IV (05 section 3, marked unverified).
-- History dates in 12 chapter 8 checked against sources.
+- ~~History dates in 12 chapter 8 checked against sources.~~ Done 2026-12-23, see `docs/references.bib`.

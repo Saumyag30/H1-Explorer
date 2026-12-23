@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import type { CalibrationView } from "../../api/types";
+import { LessonLink } from "../../components/LessonLink";
 import { FlagList } from "../../components/FlagList";
 import { Num } from "../../components/Num";
 import { SettingsPanel } from "../../components/SettingsPanel";
@@ -33,7 +34,7 @@ export function Calibration4d() {
             <div className="card"><div className="muted">Y factor (P_hot / P_cold)</div><b style={{ fontSize: 20 }}>{c.y_factor.toFixed(3)}</b></div>
             <div className="card"><div className="muted">T_hot / T_cold used</div><b>{c.t_hot} K / {c.t_cold} K</b>{c.flags.some((f) => f.code === "LOAD_TEMPS_ASSUMED") && <span className="pill info" style={{ marginLeft: 6 }}>estimate</span>}</div>
           </div>
-          <div className="card"><h3>Formulas</h3>
+          <div className="card"><h3>Formulas</h3><LessonLink chapter="receiver">Why two temperatures are enough</LessonLink>
             <div className="mono" style={{ fontSize: 13 }}>G = (P_hot − P_cold) / (T_hot − T_cold)<br />T_rx = P_cold / G − T_cold<br />T = P_on / G − T_rx</div>
             <div className="muted" style={{ marginTop: 6 }}>T_rx here includes spillover, so it is not the receiver alone. The two load temperatures set the kelvin scale only, not velocities.</div></div>
           <div className="card"><h3>Sensitivity to the load temperatures (±10 %)</h3>

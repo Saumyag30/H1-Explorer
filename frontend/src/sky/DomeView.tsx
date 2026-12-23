@@ -9,7 +9,7 @@ import { nearestTurn, viewShift, wrap360 } from "./camera";
 import { angularSepDeg, galToThree, lbToGalVec, threeToGal, vecToLb } from "./projection";
 import { layerUrl, lbToUV, type SkyLayer } from "./textures";
 
-const pt = (l: number, b: number, r = 1): [number, number, number] => {
+export const pt = (l: number, b: number, r = 1): [number, number, number] => {
   const v = galToThree(lbToGalVec(l, b));
   return [v[0] * r, v[1] * r, v[2] * r];
 };
@@ -66,7 +66,7 @@ function Beams({ beams, selectedId, onSelect }: { beams: Beam[]; selectedId: str
 
 /** Inside of the sky sphere carrying one texture. Vertices are built from (l, b) with the same pt() as the grid, so the image
  *  cannot be rotated or mirrored relative to the overlays; u follows textures.lbToUV. */
-function SkySphere({ layer, opacity }: { layer: SkyLayer; opacity: number }) {
+export function SkySphere({ layer, opacity }: { layer: SkyLayer; opacity: number }) {
   const invalidate = useThree((s) => s.invalidate);
   const tex = useMemo(() => {
     const t = new THREE.TextureLoader().load(layerUrl(layer.file), () => invalidate());
