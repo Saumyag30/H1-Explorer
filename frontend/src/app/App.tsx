@@ -2,13 +2,14 @@ import { useApp, type StepId } from "../store/app";
 import { Step0Session } from "../steps/Step0Session";
 import { Step1Observations } from "../steps/Step1Observations";
 import { Step2Pointing } from "../steps/Step2Pointing";
+import { Step4Processing } from "../steps/process/Step4Processing";
 
 const STEPS: { id: StepId; label: string; ready: boolean; note?: string }[] = [
   { id: "session", label: "0  Session", ready: true },
   { id: "files", label: "1  Observations", ready: true },
   { id: "pointing", label: "2  Pointing", ready: true },
   { id: "learn", label: "3  The 21 cm line", ready: false, note: "planned (milestone M4)" },
-  { id: "process", label: "4  Processing", ready: false, note: "planned (milestone M2)" },
+  { id: "process", label: "4  Processing", ready: true },
   { id: "rotation", label: "5  Rotation curve", ready: false, note: "planned (milestone M3)" },
   { id: "export", label: "6  Export", ready: false, note: "planned (milestone M5)" },
 ];
@@ -38,6 +39,7 @@ export function App() {
         {step === "session" && <Step0Session />}
         {step === "files" && <Step1Observations />}
         {step === "pointing" && <Step2Pointing />}
+        {step === "process" && <Step4Processing />}
       </main>
       <aside className="inspector">
         <h3>Session flags</h3>
