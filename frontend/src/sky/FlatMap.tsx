@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { COLOURS, REGIONS, pickBeam, type Beam } from "./beams";
 import { hammerAitoff, inverseHammerAitoff, splitAtWrap } from "./projection";
+import { sampleLB } from "./textures";
 
 const XR = 2 * Math.SQRT2;
 
-export function FlatMap({ beams, selectedId, onSelect }: { beams: Beam[]; selectedId: string | null; onSelect: (id: string | null) => void }) {
+export function FlatMap({ beams, selectedId, onSelect, images = [] }: { beams: Beam[]; selectedId: string | null; onSelect: (id: string | null) => void; images?: { data: ImageData; opacity: number }[] }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [hover, setHover] = useState<{ l: number; b: number } | null>(null);
   const W = 900, H = 450;
@@ -15,6 +16,18 @@ export function FlatMap({ beams, selectedId, onSelect }: { beams: Beam[]; select
     const dpr = window.devicePixelRatio || 1;
     c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.fillStyle = "#05070c"; g.fillRect(0, 0, W, H);
+    if (images.length) {            // inverse Hammer-Aitoff for every pixel, then the same texture lookup the sphere uses
+      const bg = g.createImageData(W * dpr, H * dpr);
+      for (let py = 0; py < bg.height; py++) for (let px = 0; px < bg.width; px++) {
+        const p = inverseHammerAitoff(((px + 0.5) / bg.width - 0.5) * 2 * XR, (0.5 - (py + 0.5) / bg.height) * 2 * Math.SQRT2);
+        if (!p) continue;
+        let r = 0, gg = 0, bb = 0;
+        for (const im of images) { const c = sampleLB(im.data, p.l, p.b); r += c[0] * im.opacity; gg += c[1] * im.opacity; bb += c[2] * im.opacity; }
+        const o = 4 * (py * bg.width + px);
+        bg.data[o] = Math.min(255, r * 0.85); bg.data[o + 1] = Math.min(255, gg * 0.85); bg.data[o + 2] = Math.min(255, bb * 0.85); bg.data[o + 3] = 255;
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.putImageData(bg, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
     const path = (segs: { x: number; y: number }[][], close = false) => {
       g.beginPath();
       for (const s of segs) s.forEach((p, i) => { const [x, y] = toPx(p); i ? g.lineTo(x, y) : g.moveTo(x, y); });
@@ -43,7 +56,7 @@ export function FlatMap({ beams, selectedId, onSelect }: { beams: Beam[]; select
       g.fillStyle = colour; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill();
       if (sel) { g.font = "bold 18px sans-serif"; g.fillText(b.label, x + 10, y - 12); }
     }
-  }, [beams, selectedId]);
+  }, [beams, selectedId, images]);
 
   const lbAt = (e: React.MouseEvent) => {
     const r = ref.current!.getBoundingClientRect();

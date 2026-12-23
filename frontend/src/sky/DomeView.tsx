@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { COLOURS, REGIONS, pickBeam, type Beam } from "./beams";
 import { galToThree, lbToGalVec, threeToGal, vecToLb } from "./projection";
+import { layerUrl, lbToUV, type SkyLayer } from "./textures";
 
 const pt = (l: number, b: number, r = 1): [number, number, number] => {
   const v = galToThree(lbToGalVec(l, b));
@@ -60,6 +61,29 @@ function Beams({ beams, selectedId }: { beams: Beam[]; selectedId: string | null
   );
 }
 
+/** Inside of the sky sphere carrying one texture. Vertices are built from (l, b) with the same pt() as the grid, so the image
+ *  cannot be rotated or mirrored relative to the overlays; u follows textures.lbToUV. */
+function SkySphere({ layer, opacity }: { layer: SkyLayer; opacity: number }) {
+  const tex = useMemo(() => {
+    const t = new THREE.TextureLoader().load(layerUrl(layer.file));
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return t;
+  }, [layer.file]);
+  useEffect(() => () => tex.dispose(), [tex]);
+  const geom = useMemo(() => {
+    const NL = 128, NB = 64, pos: number[] = [], uv: number[] = [], idx: number[] = [];
+    for (let j = 0; j <= NB; j++) for (let i = 0; i <= NL; i++) {
+      const l = -180 + (360 * i) / NL, b = -90 + (180 * j) / NB;
+      pos.push(...pt(l, b, 1)); const t = lbToUV(l, b); uv.push(i === NL ? 0 : i === 0 ? 1 : t.u, t.v);
+    }
+    for (let j = 0; j < NB; j++) for (let i = 0; i < NL; i++) { const a = j * (NL + 1) + i, c = a + NL + 1; idx.push(a, c, a + 1, a + 1, c, c + 1); }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    return g;
+  }, []);
+  return <mesh geometry={geom} renderOrder={-2}><meshBasicMaterial map={tex} transparent opacity={opacity} color="#d8d8d8" side={THREE.DoubleSide} depthWrite={false} /></mesh>;
+}
+
 interface Cam { l: number; b: number; fov: number }
 
 /** Camera, drag-to-look, wheel-to-zoom and click-to-select, all on the canvas element. */
@@ -104,13 +128,14 @@ function Controls({ cam, setCam, beams, onSelect }: { cam: Cam; setCam: (f: (c: 
   return null;
 }
 
-export function DomeView({ beams, selectedId, onSelect, height = 460 }: { beams: Beam[]; selectedId: string | null; onSelect: (id: string | null) => void; height?: number }) {
+export function DomeView({ beams, selectedId, onSelect, height = 460, layers = [] }: { beams: Beam[]; selectedId: string | null; onSelect: (id: string | null) => void; height?: number; layers?: { layer: SkyLayer; opacity: number }[] }) {
   const [cam, setCam] = useState<Cam>({ l: 110, b: 0, fov: 90 });
   const centreOn = (id: string | null) => { const b = beams.find((x) => x.id === id); if (b) setCam((c) => ({ ...c, l: b.l, b: b.b })); };
   return (
     <div style={{ position: "relative", height, background: "#05070c", borderRadius: 8, overflow: "hidden" }}>
       <Canvas camera={{ position: [0, 0, 0], near: 0.01, far: 10 }} gl={{ antialias: true }}>
         <Controls cam={cam} setCam={setCam} beams={beams} onSelect={onSelect} />
+        {layers.map((x) => <SkySphere key={x.layer.id} layer={x.layer} opacity={x.opacity} />)}
         <Grid />
         <Line points={range(0, 360, 360).map((l) => pt(l, 0))} color={COLOURS.plane} lineWidth={2} />
         {REGIONS.map((r) => (

@@ -20,7 +20,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "httpx"]
+dev = ["pytest", "httpx", "astropy-healpix", "pillow"]
+tools = ["astropy-healpix", "pillow"]    # tools/build_sky_textures.py
 
 [project.scripts]
 h1explorer = "h1explorer.__main__:main"
@@ -29,7 +30,7 @@ h1explorer = "h1explorer.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-h1explorer = ["data/profiles/*.toml", "web/*", "web/assets/*"]
+h1explorer = ["data/profiles/*.toml", "web/*", "web/assets/*", "web/sky/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

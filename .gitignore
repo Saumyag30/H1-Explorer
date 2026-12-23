@@ -13,3 +13,8 @@ src/h1explorer/web/
 *.npz
 .DS_Store
 Thumbs.db
+
+# Sky textures made by tools/build_sky_textures.py: not committed until the redistribution terms of each source are checked (THIRD_PARTY.md).
+# To ship them, delete these two lines after that check.
+frontend/public/sky/*
+!frontend/public/sky/.gitkeep
