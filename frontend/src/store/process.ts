@@ -43,7 +43,7 @@ export const useProcess = create<ProcessState>((set, getS) => {
     runSpectra: (ids) => guard("Computing spectra", () => spectra(ids)),
     runCalibration: () => guard("Calibrating", async () => { await post("/calibration/run"); bump(); }),
     runLine: () => guard("Extracting the line", async () => { await post("/line/run"); bump(); }),
-    runAll: () => guard("Running 4a-4e", async () => {
+    runAll: () => guard("Running every stage", async () => {
       if (!useApp.getState().pointing.length) await useApp.getState().runPointing();
       await spectra();
       await post("/calibration/run");

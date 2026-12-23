@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,7 @@ from h1explorer.core.calibration import CalibrationSettings
 from h1explorer.core.components import ComponentSettings
 from h1explorer.core.line import LineSettings
 from h1explorer.core.pointing import PointingSettings
+from h1explorer.core.session import default_workspace
 from h1explorer.core.spectra import SpectraSettings
 from h1explorer.server.deps import ApiError, need_session, state
 
@@ -79,6 +81,21 @@ def open_(body: OpenSession, request: Request):
     st.clear_results()
     st.stale = set(STEP_ORDER[1:])
     return _view(st)
+
+
+@router.get("/recent")
+def recent():
+    """Sessions saved in the default workspace, newest first. Unreadable files are left out."""
+    root = default_workspace("x").parent
+    out = []
+    for p in root.glob("*/session.json") if root.is_dir() else []:
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            out.append({"path": str(p), "name": (d["settings"].get("session") or {}).get("name") or p.parent.name,
+                        "data_dir": d["data_dir"], "n_files": len(d["files"]), "modified": p.stat().st_mtime})
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue
+    return sorted(out, key=lambda r: -r["modified"])[:12]
 
 
 @router.get("")

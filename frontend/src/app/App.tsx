@@ -1,54 +1,105 @@
+import { useEffect, useMemo, useState } from "react";
+import { post } from "../api/client";
+import { FlagList } from "../components/FlagList";
+import { Icon } from "../components/Icon";
+import { Popup } from "../components/Popup";
 import { useApp, type StepId } from "../store/app";
+import { useProcess } from "../store/process";
+import { useSky } from "../store/sky";
+import { SkyStage } from "../sky/SkyStage";
 import { Step0Session } from "../steps/Step0Session";
 import { Step1Observations } from "../steps/Step1Observations";
 import { Step2Pointing } from "../steps/Step2Pointing";
 import { Step4Processing } from "../steps/process/Step4Processing";
+import { PointingStrip } from "./PointingStrip";
+import { SkyBar } from "./SkyBar";
 
 const STEPS: { id: StepId; label: string; ready: boolean; note?: string }[] = [
-  { id: "session", label: "0  Session", ready: true },
-  { id: "files", label: "1  Observations", ready: true },
-  { id: "pointing", label: "2  Pointing", ready: true },
-  { id: "learn", label: "3  The 21 cm line", ready: false, note: "planned (milestone M4)" },
-  { id: "process", label: "4  Processing", ready: true },
-  { id: "rotation", label: "5  Rotation curve", ready: false, note: "planned (milestone M3)" },
-  { id: "export", label: "6  Export", ready: false, note: "planned (milestone M5)" },
+  { id: "session", label: "Session", ready: true },
+  { id: "files", label: "Recordings", ready: true },
+  { id: "pointing", label: "Sky", ready: true },
+  { id: "learn", label: "21 cm line", ready: false, note: "Not built yet (milestone M4)" },
+  { id: "process", label: "Spectra", ready: true },
+  { id: "rotation", label: "Rotation", ready: false, note: "Not built yet (milestone M3)" },
+  { id: "export", label: "Export", ready: false, note: "Not built yet (milestone M5)" },
 ];
 
+/** Panel widths in px; the sky centres itself in what is left. */
+const DOCK = 96, HIDDEN = 24;
+export function panelWidth(step: StepId, w: number): number {
+  if (step === "pointing") return Math.min(420, w - DOCK - 24);
+  if (step === "files") return Math.min(780, w * 0.56);
+  if (step === "process") return Math.min(1240, w * 0.68);
+  return 0;
+}
+
 export function App() {
-  const { step, setStep, view, busy, error, clearError, undo, redo, selectedId, pointing } = useApp();
-  const flags = [...(view?.session.settings.observations?.flags ?? []), ...(view?.session.files ?? []).flatMap((f) => f.flags), ...pointing.flatMap((p) => p.flags)];
+  const { step, setStep, view, busy, error, clearError, undo, redo, selectedId, pointing, restore } = useApp();
+  const proc = useProcess();
+  const { flyTo, set, mode } = useSky();
+  const [open, setOpen] = useState(true);
+  const [flagsOpen, setFlagsOpen] = useState(false);
+  const [w, setW] = useState(window.innerWidth);
+  useEffect(() => { const f = () => setW(window.innerWidth); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
+  useEffect(() => { void restore(); return proc.listen(); }, []);
+
+  const home = step === "session";
+  const pw = home ? 0 : panelWidth(step, w);
+  useEffect(() => {
+    set({ insets: home ? { left: 0, right: 0, top: 0, bottom: 0 } : { left: DOCK, right: open ? pw + 32 : HIDDEN, top: 72, bottom: 132 } });
+  }, [home, open, pw]);
+  const sel = pointing.find((p) => p.file_id === selectedId);
+  useEffect(() => { if (sel && !home) flyTo(sel.summary.l_deg, sel.summary.b_deg, step === "process" ? 78 : 58); }, [sel?.file_id, sel?.summary.l_deg, sel?.summary.b_deg, home, step]);
+  useEffect(() => { set({ landmark: null }); }, [step, selectedId]);
+  useEffect(() => { if (home && mode === "flat") set({ mode: "dome" }); }, [home]);
+
+  const flags = useMemo(() => [...(view?.session.settings.observations?.flags ?? []), ...(view?.session.files ?? []).flatMap((f) => f.flags), ...pointing.flatMap((p) => p.flags)], [view, pointing]);
   const count = (l: string) => flags.filter((f) => f.level === l).length;
-  const prov = pointing.find((p) => p.file_id === selectedId)?.provenance;
+  const worst = count("error") ? "error" : count("warning") ? "warning" : "info";
+  const jobs = Object.values(proc.jobs).filter((j) => j.state === "running" || j.state === "queued");
+  const err = error ?? proc.error;
+
   return (
-    <div className="layout">
-      <div className="top">
-        <b>H1 Explorer</b>
-        <span className="muted">{view ? `${view.session.settings.session?.name} · ${view.session.data_dir}` : "no session"}</span>
-        <span style={{ flex: 1 }} />
-        <button disabled={!view || !!busy} onClick={undo}>Undo</button><button disabled={!view || !!busy} onClick={redo}>Redo</button>
-      </div>
-      <nav className="stepper" aria-label="steps">
+    <div className={`app step-${step}`}>
+      <SkyStage drift={home} />
+      <header className="topbar">
+        <button className="wordmark" onClick={() => setStep("session")}>H1 Explorer</button>
+        {view && !home && <span className="where" title={view.session.data_dir}>{view.session.settings.session?.name}</span>}
+        <span className="gap" />
+        {view && <div className="glass tools">
+          <button className={`flagbtn ${worst}`} onClick={() => setFlagsOpen(true)} aria-label={`${flags.length} flags`}><Icon name="flag" /><span>{count("error") + count("warning") ? `${count("error") + count("warning")} to check` : `${flags.length} notes`}</span></button>
+          <button className="icon" disabled={!!busy} onClick={undo} title="Undo" aria-label="Undo"><Icon name="undo" /></button>
+          <button className="icon" disabled={!!busy} onClick={redo} title="Redo" aria-label="Redo"><Icon name="redo" /></button>
+        </div>}
+      </header>
+      <nav className="dock glass" aria-label="steps">
         {STEPS.map((s) => (
-          <button key={s.id} className={step === s.id ? "active" : undefined} disabled={!s.ready || (s.id !== "session" && !view)} title={s.note} onClick={() => setStep(s.id)}>
-            {s.label}{!s.ready && <div className="muted" style={{ fontSize: 11 }}>{s.note}</div>}
-          </button>
-        ))}
+          <button key={s.id} className={step === s.id ? "on" : undefined} aria-current={step === s.id ? "step" : undefined} disabled={!s.ready || (s.id !== "session" && !view)}
+            title={s.note ?? (s.id !== "session" && !view ? "Open a session first" : undefined)} onClick={() => { setStep(s.id); setOpen(true); }}>
+            <Icon name={s.id} size={24} /><span>{s.label}</span></button>))}
       </nav>
-      <main className="main">
-        {error && step !== "session" && <div className="card" style={{ borderColor: "var(--error)", marginBottom: 12 }}><b>{error.message}</b> <button onClick={clearError}>dismiss</button>{error.detail && <pre className="err">{error.detail}</pre>}</div>}
-        {step === "session" && <Step0Session />}
-        {step === "files" && <Step1Observations />}
-        {step === "pointing" && <Step2Pointing />}
-        {step === "process" && <Step4Processing />}
-      </main>
-      <aside className="inspector">
-        <h3>Session flags</h3>
-        <div className="row" style={{ marginBottom: 8 }}><span className="pill error">{count("error")} errors</span><span className="pill warning">{count("warning")} warnings</span><span className="pill info">{count("info")} info</span></div>
-        {prov && <details><summary>How was this computed?</summary>
-          <div className="mono" style={{ fontSize: 12 }}><div>{prov.function}</div><div className="muted">app {prov.version}</div>
-            <div>settings: {JSON.stringify(prov.settings)}</div><div>inputs: {JSON.stringify(prov.inputs)}</div><div>{prov.formula}</div><div>refs: {(prov.references ?? []).join(", ")}</div></div></details>}
-      </aside>
-      <div className="bottom"><span>{busy ?? "ready"}</span></div>
+
+      {home ? <main className="home"><Step0Session /></main> : <>
+        {open
+          ? <main className="panel glass" style={{ width: pw }} key={step}>
+              <button className="icon hide" onClick={() => setOpen(false)} title="Hide the panel and see the whole sky" aria-label="Hide panel"><Icon name="hide" /></button>
+              {step === "files" && <Step1Observations />}
+              {step === "pointing" && <Step2Pointing />}
+              {step === "process" && <Step4Processing />}
+            </main>
+          : <button className="reopen glass" onClick={() => setOpen(true)}><Icon name="show" />Show panel</button>}
+        <div className="under" style={{ left: DOCK + 16, right: open ? pw + 32 : HIDDEN }}><PointingStrip width={open ? pw : 0} /><SkyBar /></div>
+      </>}
+
+      <div className="toasts" aria-live="polite">
+        {busy && <div className="toast glass">{busy}</div>}
+        {jobs.map((j) => <div key={j.id} className="toast glass job">
+          <div><span>{j.message || j.step}</span><b className="mono">{Math.round(100 * j.progress)} %</b><button onClick={() => void post(`/jobs/${j.id}/cancel`)}>Cancel</button></div>
+          <progress value={j.progress} max={1} /></div>)}
+        {!jobs.length && proc.running && <div className="toast glass">{proc.running}</div>}
+        {err && <div className="toast glass bad" role="alert"><div><b>{err.message}</b><button onClick={() => { clearError(); proc.clearError(); }}>Dismiss</button></div>{err.detail && <pre className="err">{err.detail}</pre>}</div>}
+      </div>
+      {flagsOpen && <Popup title="Flags in this session" width={620} onClose={() => setFlagsOpen(false)}><FlagList flags={flags} empty="Nothing to check." onShow={() => setFlagsOpen(false)} /></Popup>}
     </div>
   );
 }

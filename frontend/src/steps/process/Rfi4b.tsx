@@ -15,16 +15,16 @@ export function Rfi4b() {
   const dropped = a.rfi.rows_kept.filter((k) => !k).length;
   return (
     <div>
-      <div className="row" style={{ marginBottom: 12 }}><FilePicker {...sel} />
+      <div className="bar"><FilePicker {...sel} />
         <span className="pill info">{dropped} of {a.rfi.rows_kept.length} chunks dropped</span>
         <span className="pill info">{(100 * a.rfi.flagged_fraction).toFixed(2)} % of cells not used</span></div>
-      <div className="grid2">
+      <div className="even">
         <div className="card"><h3>Cells clipped per time chunk</h3>
-          <PlotPanel height={240} data={rowData} layout={{ xaxis: { title: { text: "time since file start (s)" }, gridcolor: "#26304a" }, yaxis: { title: { text: "% of cells clipped" }, gridcolor: "#26304a" }, bargap: 0.1 }} />
+          <PlotPanel height={240} data={rowData} layout={{ xaxis: { title: { text: "time since file start (s)" }, gridcolor: "rgba(255,255,255,.09)" }, yaxis: { title: { text: "% of cells clipped" }, gridcolor: "rgba(255,255,255,.09)" }, bargap: 0.1 }} />
           <div className="muted">Red bars are chunks removed whole ({a.settings.rfi_row_reject ? `more than ${a.settings.rfi_nsigma} robust sigma from the median band power` : "row rejection is off"}).</div></div>
         <div className="card"><h3>Cells clipped per channel</h3>
-          <PlotPanel height={240} data={chData} layout={{ xaxis: { title: { text: xTitle(mode) }, gridcolor: "#26304a" }, yaxis: { title: { text: "% of kept chunks clipped" }, gridcolor: "#26304a" } }} />
-          <div className="muted">Single (chunk, channel) cells more than {a.settings.rfi_nsigma} robust sigma from that channel's median are left out of the average. Settings are on tab 4a.</div></div>
+          <PlotPanel height={240} data={chData} layout={{ xaxis: { title: { text: xTitle(mode) }, gridcolor: "rgba(255,255,255,.09)" }, yaxis: { title: { text: "% of kept chunks clipped" }, gridcolor: "rgba(255,255,255,.09)" } }} />
+          <div className="muted">Single (chunk, channel) cells more than {a.settings.rfi_nsigma} robust sigma from that channel's median are left out of the average. Settings are on the FFT tab.</div></div>
       </div>
     </div>
   );

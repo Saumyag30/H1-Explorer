@@ -1,18 +1,21 @@
 import { useEffect, useState } from "react";
 import { get } from "../api/client";
 import type { FsList } from "../api/types";
-import { StepHeader } from "../components/StepHeader";
+import { FolderPicker } from "../components/FolderPicker";
+import { Icon } from "../components/Icon";
 import { useApp } from "../store/app";
 
 interface ProfileInfo { key: string; name: string }
 interface ConstantInfo { key: string; r0_kpc: number; v0_kms: number; source: string }
+interface Recent { path: string; name: string; data_dir: string; n_files: number; modified: number }
 
 export function Step0Session() {
-  const { newSession, openSession, busy, error, view } = useApp();
-  const [dir, setDir] = useState("");
+  const { newSession, openSession, busy, view, setStep } = useApp();
   const [listing, setListing] = useState<FsList | null>(null);
+  const [picking, setPicking] = useState(false);
   const [profiles, setProfiles] = useState<ProfileInfo[]>([]);
   const [consts, setConsts] = useState<ConstantInfo[]>([]);
+  const [recent, setRecent] = useState<Recent[]>([]);
   const [profile, setProfile] = useState("horn_rsp1b_patiala");
   const [constants, setConstants] = useState("clemens85");
   const [prefix, setPrefix] = useState("");
@@ -23,53 +26,48 @@ export function Step0Session() {
   useEffect(() => {
     get<ProfileInfo[]>("/profiles").then(setProfiles).catch(() => undefined);
     get<{ constants: ConstantInfo[] }>("/health").then((h) => setConsts(h.constants)).catch(() => undefined);
+    get<Recent[]>("/session/recent").then(setRecent).catch(() => undefined);
   }, []);
   const note = consts.find((c) => c.key === constants);
-  const browse = (p: string) => get<FsList>(`/fs/list?path=${encodeURIComponent(p)}`).then((l) => { setListing(l); setDir(l.path); }).catch(() => undefined);
+  const count = (p: string) => listing!.files.filter((f) => f.name.split("_")[0] === p).length;
   const prefixes = Array.from(new Set((listing?.files ?? []).map((f) => f.name.split("_")[0]))).sort();
+  const dir = listing?.path ?? "";
 
   return (
-    <div>
-      <StepHeader title="Session" purpose="Choose your data folder and instrument." />
-      <div className="grid2">
-        <div className="card">
-          <h3>New session</h3>
-          <div className="field"><label>Data folder</label>
-            <div className="row"><input style={{ flex: 1 }} value={dir} onChange={(e) => setDir(e.target.value)} aria-label="Data folder" placeholder="D:\RadioAstronomy Observations\Observation3" />
-              <button onClick={() => browse(dir)}>Browse</button></div>
-            <div className="help">Files are only read, never written. {listing && `${listing.files.length} IQ files here.`}</div></div>
-          {listing && (
-            <div className="card" style={{ maxHeight: 180, overflow: "auto", marginBottom: 8 }}>
-              {listing.parent && <div><button style={{ padding: "0 6px" }} onClick={() => browse(listing.parent!)}>..</button></div>}
-              {listing.dirs.map((d) => <div key={d.path}><a href="#" onClick={(e) => { e.preventDefault(); browse(d.path); }}>{d.name}</a></div>)}
-            </div>
-          )}
-          <div className="field"><label>Session prefix</label>
-            <select value={prefix} onChange={(e) => setPrefix(e.target.value)} aria-label="Session prefix">
-              <option value="">All files</option>{prefixes.map((p) => <option key={p}>{p}</option>)}</select>
-            <div className="help">Files with another prefix are excluded from this session.</div></div>
-          <div className="field"><label>Instrument profile</label>
-            <select value={profile} onChange={(e) => setProfile(e.target.value)}>{profiles.map((p) => <option key={p.key} value={p.key}>{p.name}</option>)}</select></div>
-          <div className="field"><label>Galactic constants</label>
-            <select value={constants} onChange={(e) => setConstants(e.target.value)}>{consts.map((c) => <option key={c.key} value={c.key}>{c.key}</option>)}</select>
-            <div className="help">{note && `R0 ${note.r0_kpc} kpc, V0 ${note.v0_kms} km/s (${note.source})`}. Compare points only with a curve that uses the same constants.</div></div>
-          <div className="field"><label>Session name</label><input value={name} onChange={(e) => setName(e.target.value)} placeholder="default: prefix and date" /></div>
-          <div className="field"><label>Workspace folder</label><input value={workspace} onChange={(e) => setWorkspace(e.target.value)} placeholder="default: Documents\H1Explorer\sessions\<name>" />
-            <div className="help">Holds session.json, cache and exports.</div></div>
-          <button className="primary" disabled={!dir || !!busy} onClick={() => newSession({ data_dir: dir, profile, constants, prefix: prefix || null, name: name || null, workspace_dir: workspace || null })}>Create session</button>
-        </div>
-        <div>
-          <div className="card" style={{ marginBottom: 16 }}>
-            <h3>Open session</h3>
-            <div className="row"><input style={{ flex: 1 }} value={sessionPath} onChange={(e) => setSessionPath(e.target.value)} aria-label="session.json path" placeholder="...\H1Explorer\sessions\<name>\session.json" />
-              <button disabled={!sessionPath || !!busy} onClick={() => openSession(sessionPath)}>Open</button></div>
-          </div>
-          {view && <div className="card"><h3>Current session</h3>
-            <div className="mono" style={{ fontSize: 12 }}>{view.session.workspace_dir}</div>
-            <div className="muted">{view.session.files.length} files · constants {view.session.settings.session?.constants}</div></div>}
-          {error && <div className="card" style={{ borderColor: "var(--error)", marginTop: 16 }}><b>{error.message}</b>{error.detail && <pre className="err">{error.detail}</pre>}</div>}
-        </div>
+    <>
+      <div className="hero">
+        <h1>H1 Explorer</h1>
+        <p>Point a horn at the Milky Way, and follow its hydrogen from raw recording to rotation curve.</p>
       </div>
-    </div>
+      <section className="glass start">
+        {!listing ? <>
+          <button className="primary big" onClick={() => setPicking(true)}><Icon name="folder" />Choose data folder</button>
+          {view && <button className="big" onClick={() => setStep("files")}>Continue with {view.session.settings.session?.name}</button>}
+          {recent.length > 0 && <div className="recent"><h3>Recent sessions</h3>
+            <ul>{recent.slice(0, 4).map((r) => <li key={r.path}><button disabled={!!busy} onClick={() => openSession(r.path)}><b>{r.name}</b>
+              <small>{r.n_files} recordings, {new Date(r.modified * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</small></button></li>)}</ul></div>}
+          <details><summary>Open a session file</summary>
+            <form className="pathbar" onSubmit={(e) => { e.preventDefault(); void openSession(sessionPath.trim().replace(/^"|"$/g, "")); }}>
+              <input value={sessionPath} onChange={(e) => setSessionPath(e.target.value)} aria-label="session.json path" placeholder="Path to session.json" />
+              <button disabled={!sessionPath || !!busy}>Open</button></form></details>
+        </> : <>
+          <div className="chosen"><Icon name="folder" /><div><b>{listing.files.length} recordings</b><small className="path">{dir}</small></div><button onClick={() => setPicking(true)}>Change</button></div>
+          {prefixes.length > 1 && <div className="field"><label htmlFor="pfx">Which observing run</label>
+            <select id="pfx" value={prefix} onChange={(e) => setPrefix(e.target.value)} aria-label="Session prefix">
+              <option value="">All recordings</option>{prefixes.map((p) => <option key={p} value={p}>{p} ({count(p)})</option>)}</select>
+            <div className="help">Taken from the start of each file name. Other files are left out of the session.</div></div>}
+          <div className="field"><label htmlFor="kst">Galactic constants</label>
+            <select id="kst" value={constants} onChange={(e) => setConstants(e.target.value)}>{consts.map((c) => <option key={c.key} value={c.key}>{c.key}</option>)}</select>
+            <div className="help">{note && `R0 ${note.r0_kpc} kpc, V0 ${note.v0_kms} km/s (${note.source}). `}Compare your points only with a curve that uses the same constants.</div></div>
+          <details><summary>Instrument, name and save location</summary>
+            <div className="field"><label htmlFor="prf">Instrument</label><select id="prf" value={profile} onChange={(e) => setProfile(e.target.value)}>{profiles.map((p) => <option key={p.key} value={p.key}>{p.name}</option>)}</select></div>
+            <div className="field"><label htmlFor="snm">Session name</label><input id="snm" value={name} onChange={(e) => setName(e.target.value)} placeholder="Run and date" /></div>
+            <div className="field"><label htmlFor="wsp">Save in</label><input id="wsp" value={workspace} onChange={(e) => setWorkspace(e.target.value)} aria-label="Workspace folder" placeholder="Documents\H1Explorer\sessions" />
+              <div className="help">Holds the session file, cache and exports. Your recordings are only read, never changed.</div></div></details>
+          <button className="primary big" disabled={!!busy} onClick={() => newSession({ data_dir: dir, profile, constants, prefix: prefix || null, name: name || null, workspace_dir: workspace || null })}>Create session</button>
+        </>}
+      </section>
+      {picking && <FolderPicker start={dir} onClose={() => setPicking(false)} onPick={(l) => { setListing(l); setPrefix(""); setPicking(false); }} />}
+    </>
   );
 }

@@ -35,19 +35,19 @@ class Cancelled(Exception):
 
 
 class SpectraSettings(BaseModel):
-    nfft: int = Field(2048, ge=256, le=65536, description="FFT length (power of 2). 2048 at 2.4 MS/s = 1.17 kHz = 0.25 km/s per channel.")
-    window: Literal["hann", "blackman", "hamming", "rect"] = Field("hann", description="FFT window.")
-    overlap: float = Field(0.5, ge=0.0, le=0.75, description="Welch overlap fraction.")
-    chunk_s: float = Field(1.0, ge=0.1, le=10.0, description="Seconds per spectrum before the time average.")
-    remove_chunk_mean: bool = Field(True, description="Subtract each chunk's mean IQ before the FFT (removes the static DC offset).")
-    rfi_nsigma: float = Field(4.0, ge=2.0, le=10.0, description="Robust-sigma threshold for dropping chunks and clipping cells.")
-    rfi_row_reject: bool = Field(True, description="Drop whole chunks with broadband bursts.")
-    rfi_cell_clip: bool = Field(True, description="Clip single (chunk, channel) cells.")
-    edge_fraction: float = Field(0.11, ge=0.0, le=0.3, description="Fraction of the band dropped at each end (filter roll-off).")
-    dc_mask_khz: float = Field(45.0, ge=0.0, le=300.0, description="Half-width excluded around the centre frequency, kHz.")
-    dc_mode: Literal["mask", "interpolate"] = Field("mask", description="mask: exclude the DC region. interpolate: fill it with a quadratic fitted to its neighbours.")
-    spurs_khz: list[tuple[float, float]] = Field(default_factory=list, description="Extra (low, high) offsets from the centre frequency to exclude, kHz.")
-    time_range_s: tuple[float, float] | None = Field(None, description="Use only this part of the file (start, end), seconds from the file start.")
+    nfft: int = Field(2048, ge=256, le=65536, title="FFT length", description="FFT length (power of 2). 2048 at 2.4 MS/s = 1.17 kHz = 0.25 km/s per channel.")
+    window: Literal["hann", "blackman", "hamming", "rect"] = Field("hann", title="FFT window", description="FFT window.")
+    overlap: float = Field(0.5, ge=0.0, le=0.75, title="Segment overlap", description="Welch overlap fraction.")
+    chunk_s: float = Field(1.0, ge=0.1, le=10.0, title="Time per row (s)", description="Seconds per spectrum before the time average.")
+    remove_chunk_mean: bool = Field(True, title="Remove static DC", description="Subtract each chunk's mean IQ before the FFT (removes the static DC offset).")
+    rfi_nsigma: float = Field(4.0, ge=2.0, le=10.0, title="Interference threshold (σ)", description="Robust-sigma threshold for dropping chunks and clipping cells.")
+    rfi_row_reject: bool = Field(True, title="Drop bursts", description="Drop whole chunks with broadband bursts.")
+    rfi_cell_clip: bool = Field(True, title="Clip single cells", description="Clip single (chunk, channel) cells.")
+    edge_fraction: float = Field(0.11, ge=0.0, le=0.3, title="Band edge removed", description="Fraction of the band dropped at each end (filter roll-off).")
+    dc_mask_khz: float = Field(45.0, ge=0.0, le=300.0, title="DC mask half-width (kHz)", description="Half-width excluded around the centre frequency, kHz.")
+    dc_mode: Literal["mask", "interpolate"] = Field("mask", title="DC handling", description="mask: exclude the DC region. interpolate: fill it with a quadratic fitted to its neighbours.")
+    spurs_khz: list[tuple[float, float]] = Field(default_factory=list, title="Spur ranges (kHz)", description="Extra (low, high) offsets from the centre frequency to exclude, kHz.")
+    time_range_s: tuple[float, float] | None = Field(None, title="Time range (s)", description="Use only this part of the file (start, end), seconds from the file start.")
 
     @classmethod
     def from_profile(cls, p: InstrumentProfile) -> "SpectraSettings":

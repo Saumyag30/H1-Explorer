@@ -39,12 +39,12 @@ export function Line4e() {
     const idx = r.base_mask.map((m, i) => (m ? i : -1)).filter((i) => i >= 0);
     return [{ type: "scatter", mode: "markers", x: idx.map((i) => r.v[i]), y: idx.map((i) => r.T_line[i]), marker: { size: 3, color: "#a78bfa" } }] as any[];
   }, [r]);
-  const run = <button className="primary" disabled={!!running || !!busy} onClick={() => runLine()}>Run line extraction</button>;
-  if (!r) return <div><div className="row" style={{ marginBottom: 12 }}><FilePicker {...sel} />{run}</div><NotRun message={message} /></div>;
-  const ax = (t: string) => ({ title: { text: t }, gridcolor: "#26304a" });
+  const run = <button disabled={!!running || !!busy} onClick={() => runLine()}>Run line extraction</button>;
+  if (!r) return <div><div className="bar"><FilePicker {...sel} />{run}</div><NotRun message={message} /></div>;
+  const ax = (t: string) => ({ title: { text: t }, gridcolor: "rgba(255,255,255,.09)" });
   return (
     <div>
-      <div className="row" style={{ marginBottom: 12 }}><FilePicker {...sel} />{run}{r.stale && <span className="pill warning">stale</span>}
+      <div className="bar"><FilePicker {...sel} />{run}{r.stale && <span className="pill warning">stale</span>}
         <label><input type="checkbox" checked={smoothed} onChange={(e) => setSmoothed(e.target.checked)} /> smoothed</label>
         <label><input type="checkbox" checked={showComps} onChange={(e) => setShowComps(e.target.checked)} /> components</label></div>
       <div className="grid2">
@@ -54,25 +54,25 @@ export function Line4e() {
             <div className="card"><div className="muted">rms (smoothed)</div><b>{r.rms_k.toFixed(2)} K</b></div>
             <div className="card"><div className="muted">peak</div><b>{r.summary.peak_k.toFixed(1)} K at {r.summary.v_peak_kms.toFixed(1)} km/s</b></div>
           </div>
-          <div className="card" style={{ marginTop: 12 }}><h3>Integrated line</h3>
+          <div className="card"><h3>Integrated line</h3>
             <div>∫T dv = <Num value={r.summary.integral_k_kms} unit="K km/s" digits={1} formula="Sum of T over usable channels in the emission range times the channel width" /></div>
             <div>N_H = <Num value={r.summary.n_h_cm2} unit="cm⁻²" digits={2} formula="1.823e18 x integral T dv" /></div>
             <div className="muted">{r.summary.assumption}; a lower limit if the gas is not optically thin.</div></div>
-          <div className="card" style={{ marginTop: 12 }}><h3>Baseline</h3>
+          <div className="card"><h3>Baseline</h3>
             <div>Windows (v_LSR): <span className="mono">{r.windows.map(([a, b]) => `${a.toFixed(0)}..${b.toFixed(0)}`).join(", ") || "none"}</span> ({r.baseline_width_kms.toFixed(0)} km/s). Emission range <span className="mono">{r.emission_vrange[0]}..{r.emission_vrange[1]}</span> km/s{!r.emission_verified && <span className="pill warning" style={{ marginLeft: 6 }}>unverified default</span>}.</div>
             <div style={{ marginTop: 6 }}>{view?.settings_schemas.line && <SettingsPanel schema={view.settings_schemas.line} values={view.settings_effective.line} disabled={!!busy || !!running} onChange={(v) => patchSettings("line", v)} />}</div></div>
-          <div className="card" style={{ marginTop: 12 }}><h3>Gaussian components</h3>
+          <div className="card"><h3>Gaussian components</h3>
             {r.components.length === 0 ? <div className="muted">None found above the detection threshold.</div> : (
               <table><thead><tr><th className="num">v (km/s)</th><th className="num">± fit</th><th className="num">σ</th><th className="num">T (K)</th><th className="num">recorded</th></tr></thead>
                 <tbody>{r.components.map((c, i) => <tr key={i}><td className="num">{c.v.toFixed(1)}</td><td className="num">{c.v_err.toFixed(1)}</td><td className="num">{c.sig.toFixed(1)}</td><td className="num">{c.amp.toFixed(1)}</td><td className="num">{(100 * c.coverage).toFixed(0)} %{c.flags.length ? " ⚑" : ""}</td></tr>)}</tbody></table>)}
             <div className="muted">Greedy fit, model chosen by BIC (Haud 2000 approach). Flagged components are drawn hollow later and left out of summaries.</div></div>
-          <div className="card" style={{ marginTop: 12 }}><h3>Flags</h3><FlagList flags={r.flags} empty="No line flags." /></div>
+          <div className="card"><h3>Flags</h3><FlagList flags={r.flags} empty="No line flags." /></div>
         </div>
         <div>
           <div className="card"><h3>Spectrum at l = {r.l_deg.toFixed(1)}°</h3>
             <PlotPanel height={340} data={data} layout={{ xaxis: ax("v_LSR (km/s)"), yaxis: ax("T (K)"), shapes }} />
             <div className="muted">Purple bands: baseline windows. Dotted amber line: the DC channel. Gaps are masked channels.</div></div>
-          <div className="card" style={{ marginTop: 12 }}><h3>Baseline residuals (unsmoothed, rms {r.rms_unsmoothed_k.toFixed(2)} K)</h3>
+          <div className="card"><h3>Baseline residuals (unsmoothed, rms {r.rms_unsmoothed_k.toFixed(2)} K)</h3>
             <PlotPanel height={180} data={resid} layout={{ xaxis: ax("v_LSR (km/s)"), yaxis: ax("T − baseline (K)") }} /></div>
         </div>
       </div>

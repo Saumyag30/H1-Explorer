@@ -41,3 +41,10 @@ export async function loadImageData(layer: SkyLayer): Promise<ImageData> {
   g.drawImage(img, 0, 0);
   return g.getImageData(0, 0, c.width, c.height);
 }
+
+/** Weights of the background layers: with both layers the slider crossfades (0 = optical only, 1 = H I only). */
+export function layerWeights(layers: SkyLayer[], mix: number): { layer: SkyLayer; opacity: number }[] {
+  const hi = layers.find((l) => l.id === "hi"), opt = layers.find((l) => l.id === "optical");
+  if (hi && opt) return [{ layer: opt, opacity: 1 - mix }, { layer: hi, opacity: mix }].filter((x) => x.opacity > 0);
+  return layers.map((layer) => ({ layer, opacity: 1 }));
+}

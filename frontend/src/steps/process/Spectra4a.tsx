@@ -60,15 +60,15 @@ export function Spectra4a() {
     ] as any[];
   }, [wf, axis]);
   const avgData = useMemo(() => (avg ? [{ type: "scatter", mode: "lines", x, y: dB(avg.power), line: { color: "#e6ebf5", width: 1 }, name: "average" }] as any[] : []), [avg, x]);
-  const avgLayout = useMemo(() => ({ xaxis: { title: { text: xTitle(axis) }, gridcolor: "#26304a", autorange: axis === "kms" ? ("reversed" as const) : true }, yaxis: { title: { text: "power (dB, arbitrary)" }, gridcolor: "#26304a" }, shapes: avg ? maskShapes(x, avg.masks.usable) : [] }), [avg, x, axis]);
+  const avgLayout = useMemo(() => ({ xaxis: { title: { text: xTitle(axis) }, gridcolor: "rgba(255,255,255,.09)", autorange: axis === "kms" ? ("reversed" as const) : true }, yaxis: { title: { text: "power (dB, arbitrary)" }, gridcolor: "rgba(255,255,255,.09)" }, shapes: avg ? maskShapes(x, avg.masks.usable) : [] }), [avg, x, axis]);
 
   if (!view) return null;
   return (
     <div>
-      <div className="row" style={{ marginBottom: 12 }}>
+      <div className="bar">
         <FilePicker {...sel} />
         <label>x axis <select value={axis} onChange={(e) => setAxis(e.target.value as XAxis)}><option value="khz">kHz offset</option><option value="mhz">MHz</option><option value="kms">km/s (topocentric)</option></select></label>
-        <button className="primary" disabled={!!running || !!busy} onClick={() => runSpectra()}>Run spectra (all files)</button>
+        <button disabled={!!running || !!busy} onClick={() => runSpectra()}>Run FFT on all files</button>
         <button disabled={!!running || !!busy || !sel.id} onClick={() => sel.id && runSpectra([sel.id])}>This file only</button>
         {avg && <span className="muted">{avg.cache_hit ? "from cache" : "computed"}</span>}
       </div>
@@ -79,16 +79,16 @@ export function Spectra4a() {
               <div className="muted">{avg.settings.nfft} IQ samples are multiplied by a {avg.settings.window} window, Fourier transformed, and |FFT|² gives one row of the waterfall. Rows of {avg.settings.chunk_s} s are averaged with {Math.round(100 * avg.settings.overlap)} % overlap (Welch).</div>
               <div style={{ marginTop: 8 }}>Channel width <b className="mono">{chanKhz.toFixed(3)} kHz = {(chanKhz * 1e3 * 299792.458 / 1420405751.768).toFixed(3)} km/s</b> ({(avg.sample_rate / 1e6).toFixed(2)} MS/s / {nfft}).</div>
             </div>
-            <div className="card" style={{ marginTop: 12 }}><h3>Settings</h3>
+            <div className="card"><h3>Settings</h3>
               {view.settings_schemas.spectra && <SettingsPanel schema={view.settings_schemas.spectra} values={view.settings_effective.spectra} disabled={!!busy || !!running} onChange={(v) => patchSettings("spectra", v)} />}
               <div className="muted">Changing a setting marks spectra and everything after it stale; nothing reruns until you press Run.</div>
             </div>
-            <div className="card" style={{ marginTop: 12 }}><h3>Flags</h3><FlagList flags={avg.flags} empty="No RFI flags for this file." /></div>
+            <div className="card"><h3>Flags</h3><FlagList flags={avg.flags} empty="No RFI flags for this file." /></div>
           </div>
           <div>
             <div className="card"><h3>Waterfall (time vs frequency)</h3>
-              <PlotPanel height={300} data={wfData} layout={{ xaxis: { title: { text: xTitle(axis) }, gridcolor: "#26304a", autorange: axis === "kms" ? "reversed" : true }, yaxis: { title: { text: "time (s)" }, gridcolor: "#26304a", autorange: "reversed" } }} /></div>
-            <div className="card" style={{ marginTop: 12 }}><h3>Time-averaged spectrum</h3>
+              <PlotPanel height={300} data={wfData} layout={{ xaxis: { title: { text: xTitle(axis) }, gridcolor: "rgba(255,255,255,.09)", autorange: axis === "kms" ? "reversed" : true }, yaxis: { title: { text: "time (s)" }, gridcolor: "rgba(255,255,255,.09)", autorange: "reversed" } }} /></div>
+            <div className="card"><h3>Time-averaged spectrum</h3>
               <PlotPanel height={280} data={avgData} layout={avgLayout} />
               <div className="muted">Shaded red: channels excluded by the edge, DC or spur masks.</div></div>
           </div>
