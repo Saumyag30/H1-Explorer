@@ -232,7 +232,7 @@ def write_methods(i: MethodsInput) -> MethodsText:
             para(f"The errors combine the fit error{f', {ts.v_sys_err_kms:g} km/s of systematic error' if ts.v_sys_err_kms else ''} and a pointing error of {ts.pointing_error_deg or 0:g}° in l.",
                  f"No correction was made for the {a.hpbw_deg:g}° beam, which blends gas from different longitudes.", n)
         else:
-            cats = [x for x, on in ((f"maser parallaxes {t.cite('Xu2023')}" if os_.use_masers else "", os_.use_masers), (f"stellar distances {t.cite('Russeil2003')}" if os_.use_stellar else "", os_.use_stellar)) if on]
+            cats = [x for x, on in ((f"maser parallaxes {t.cite('Xu2023')}" if os_.use_masers else "", os_.use_masers),) if on]
             para(f"Outside the solar circle the distance has to come from elsewhere {t.cite('Fich1989')}. We took it from published {' and '.join(cats) or 'catalogues (none selected)'} of star-forming regions within {os_.beam_half_deg:g}° of each pointing,",
                  f"and the velocity from the Gaussian component nearest to the object's own velocity, if within {os_.match_kms:g} km/s.",
                  f"Objects slower than {os_.min_abs_vcat_kms:g} km/s were skipped, because local gas has the same velocity in every direction.")
@@ -247,6 +247,9 @@ def write_methods(i: MethodsInput) -> MethodsText:
     for g in groups:
         P.append(f"### {MODELS[g][0]}")
         P.append("\n".join(["| Setting | Value | Where it comes from | What it does |", "| --- | --- | --- | --- |", *_setting_rows(i, g)]))
+    P.append("## Acknowledgements")
+    para("If you publish the sky map: its background is from the HI4PI survey (HI4PI Collaboration 2016, A&A 594, A116).",
+         "The Parkes Radio Telescope is part of the Australia Telescope National Facility, managed by CSIRO. The EBHIS data are from the 100-m telescope of the MPIfR at Effelsberg, funded by the DFG under grants KE757/7-1 to 7-3.")
     P.append("## References")
     P.append("\n".join(f"- {CITATIONS[k].full}" for k in t.keys))
     return MethodsText("\n\n".join(P) + "\n", t.keys)

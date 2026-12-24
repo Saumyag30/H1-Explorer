@@ -42,7 +42,7 @@ Info flags: BEAM_SMEARING (20 deg beam; edge widths 15-26 km/s seen in Observati
 
 ## 6. Outer Galaxy, tracer distances (`outer_tracers`)
 Port of obs3 v2 cells 8-11. Valid 90 < l < 270 (and usable elsewhere if the user insists, with a warning).
-- Catalogues (bundled, read-only, cited): Method 2 masers Xu et al. 2023 Table 1 (d = 1/parallax); Method 1 Russeil 2003 Table 3 stellar distances (`method1_tracers.csv`). User may switch each on or off.
+- Catalogues (bundled, read-only, cited): Method 2 masers Xu et al. 2023 Table 1 (d = 1/parallax); Method 1 Russeil 2003 Table 3 stellar distances (`method1_tracers.csv`). User may switch each on or off. Not in 0.1.0: the Russeil table and its two settings were taken out until A&A answers whether it may be redistributed (13 section 7). The masers-only results equal the v2 notebook run without that file.
 - Association: objects within beam_half_deg (10) of the pointing; skip |v_cat| < min_abs_vcat (15, local gas); nearest H I component (05) within match_kms (15).
 - R and Theta: R^2 = R0^2 + d^2 cos^2 b - 2 R0 d cos b cos l; Theta = (R/R0)(v/(sin l cos b) + V0).
 - Monte Carlo (montecarlo.py): n_mc 4000, seed fixed (1) and shown; distance from parallax (Method 2) or from d and e_d (Method 1, default 20 % if missing); velocity from fit error combined in quadrature with v_random_kms (7). Report median and 16/84 percentiles.

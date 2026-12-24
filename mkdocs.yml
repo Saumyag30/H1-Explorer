@@ -14,6 +14,7 @@ nav:
   - Guide: guide.md
   - Demo data: demo.md
   - Sky images: sky_textures.md
+  - Publishing a version: releasing.md
   - Specification:
       - Overview: spec/00_overview.md
       - Reading files: spec/01_core_io.md

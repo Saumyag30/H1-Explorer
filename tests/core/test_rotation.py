@@ -7,7 +7,7 @@ from scipy.special import erfc
 
 from h1explorer.core.rotation import METHODS, REFERENCES, OuterSettings, PointingSpectrum, RotationConstants, TangentSettings
 from h1explorer.core.rotation.montecarlo import rotation_from_distance
-from h1explorer.core.rotation.outer import load_masers, load_stellar, run_sets
+from h1explorer.core.rotation.outer import load_masers, run_sets
 from h1explorer.core.rotation.references import clemens1985, reid2019
 from h1explorer.core.rotation.tangent import (NOTEBOOK_V3, erfc_model, tangent_point_rotation, terminal_velocity_erfc,
                                               terminal_velocity_threshold, walk_edge)
@@ -15,19 +15,15 @@ from h1explorer.core.rotation.tangent import (NOTEBOOK_V3, erfc_model, tangent_p
 CLEMENS = RotationConstants("clemens85", 8.5, 220.0)
 EILERS = RotationConstants("eilers19", 8.122, 229.0)
 
-# Per-pointing table of observation3/outer_rotation_v2.ipynb (cells 16-22 run on the pointings below, seed 1):
+# Per-pointing table of observation3/outer_rotation_v2.ipynb (cells 16-22 run on the pointings below, seed 1, without the Russeil 2003 file):
 # constants, pointing, component, catalogue, objects, R, Theta, Theta - 16th, 84th - Theta, Theta_cat, Theta - reference
 POINTINGS = [(83.2, -1.5, [(-38, .4, 9), (1, .2, 8)]), (104.4, -3., [(-52, .5, 11), (-1, .2, 9)]), (111., -2., [(-95, 1.2, 12), (-48, .6, 10), (-3, .2, 8)]),
              (121.5, -6., [(-40, .8, 15)]), (133.8, -1., [(-45, .4, 9), (-5, .2, 7)]), (138., -8., [(-3, .2, 7)])]
 NOTEBOOK_OUTER = [
-    ("clemens85", 1, 0, "stellar", 9, 10.21, 199.02, 13.44, 17.82, 203.41, -10.55), ("clemens85", 2, 1, "stellar", 13, 10.08, 199.88, 13.9, 17.6, 203.54, -9.37),
-    ("clemens85", 3, 0, "stellar", 8, 9.95, 204.81, 13.37, 17.62, 205.32, -4.58), ("clemens85", 4, 0, "stellar", 2, 10.27, 187.95, 12.53, 12.79, 192.89, -21.07),
-    ("clemens85", 1, 0, "maser", 12, 9.93, 194.13, 11.55, 13.18, 196.91, -15.07), ("clemens85", 2, 1, "maser", 9, 9.98, 198.71, 11.1, 13.88, 194.96, -10.45),
-    ("clemens85", 3, 0, "maser", 4, 9.99, 204.18, 10.48, 11.17, 212.56, -4.7), ("clemens85", 4, 0, "maser", 3, 10.15, 186.77, 12.84, 13.53, 190.26, -22.27),
-    ("eilers19", 1, 0, "stellar", 9, 9.85, 211.76, 14.22, 19.76, 216.47, -14.37), ("eilers19", 2, 1, "stellar", 13, 9.72, 212.33, 14.8, 19.07, 216.13, -14.02),
-    ("eilers19", 3, 0, "stellar", 8, 9.58, 216.93, 13.98, 18.68, 217.52, -9.61), ("eilers19", 4, 0, "stellar", 2, 9.9, 200.61, 12.75, 12.88, 205.47, -25.38),
-    ("eilers19", 1, 0, "maser", 12, 9.58, 206.48, 12.16, 13.85, 209.22, -20.02), ("eilers19", 2, 1, "maser", 9, 9.62, 210.99, 11.75, 14.79, 207.17, -15.49),
-    ("eilers19", 3, 0, "maser", 4, 9.63, 216.69, 11.04, 11.57, 224.96, -9.73), ("eilers19", 4, 0, "maser", 3, 9.78, 199.28, 13.05, 13.94, 202.92, -26.91)]
+    ("clemens85", 1, 0, "maser", 12, 9.93, 194.13, 11.55, 13.18, 196.91, -15.07), ("clemens85", 2, 1, "maser", 9, 9.98, 198.65, 11.12, 13.67, 194.74, -10.52),
+    ("clemens85", 3, 0, "maser", 4, 9.99, 204.35, 10.66, 11.13, 212.78, -4.55), ("clemens85", 4, 0, "maser", 3, 10.15, 187.02, 12.79, 12.92, 190.71, -22.02),
+    ("eilers19", 1, 0, "maser", 12, 9.58, 206.48, 12.16, 13.85, 209.22, -20.02), ("eilers19", 2, 1, "maser", 9, 9.62, 211.09, 11.89, 14.85, 207.07, -15.39),
+    ("eilers19", 3, 0, "maser", 4, 9.63, 216.7, 11.19, 11.47, 225.19, -9.7), ("eilers19", 4, 0, "maser", 3, 9.79, 199.17, 12.96, 13.59, 203.32, -26.96)]
 EMPTY = np.zeros(1)
 
 
@@ -126,8 +122,8 @@ def test_tangent_flags():
 # --- outer Galaxy ------------------------------------------------------------------------------------------
 
 def test_catalogues():
-    m, s = load_masers(), load_stellar()
-    assert len(m) == 204 and len(s) == 201                       # sizes given in the notebook
+    m = load_masers()
+    assert len(m) == 204                                            # size given in the notebook
     w3oh = next(t for t in m if "W3" in t["alias"] and "OH" in t["alias"])
     assert w3oh["l"] == pytest.approx(133.95, abs=0.05) and w3oh["d"] == pytest.approx(1.95, abs=0.1)      # Xu et al. (2006): 1.95 kpc
 
@@ -156,6 +152,6 @@ def test_outer_flags_and_switches():
     codes = {(f.code, f.target) for f in res.flags}
     assert ("OUTSIDE_OUTER_RANGE", "0") in codes and ("NO_ASSOCIATION", "5") in codes and "skipped" in res.details["0"]
     assert METHODS["outer_tracers"].run(ps, CLEMENS, OuterSettings()).points == res.points                 # fixed seed
-    assert {q["tracer"] for q in METHODS["outer_tracers"].run(ps, CLEMENS, OuterSettings(use_stellar=False)).points} == {"maser"}
+    assert METHODS["outer_tracers"].run(ps, CLEMENS, OuterSettings(use_masers=False)).points == []
     ps[1].components[0]["flags"] = [{"code": "SIGMA_AT_BOUND"}]
     assert all(q["flagged"] == (q["file_id"] == "1") for q in METHODS["outer_tracers"].run(ps, CLEMENS, OuterSettings()).points)
