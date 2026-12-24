@@ -29,7 +29,6 @@ The code is MIT, see [LICENSE](https://github.com/Saumyag30/H1-Explorer/blob/mai
 - Optical Milky Way image: ESA/Gaia/DPAC, [CC BY-SA 3.0 IGO](https://creativecommons.org/licenses/by-sa/3.0/igo/), resampled.
 - Hydrogen image: made from the HI4PI survey (HI4PI Collaboration 2016, A&A 594, A116), which may be reproduced for scientific and educational purposes.
 - Maser distances: Xu et al. 2023, ApJ 947, 54, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Stellar distances: Russeil 2003, A&A 397, 133, through the VizieR catalogue access tool, CDS, Strasbourg.
 
 [THIRD_PARTY.md](https://github.com/Saumyag30/H1-Explorer/blob/main/THIRD_PARTY.md) has the full credits, the changes we made and the sources of these terms.
 

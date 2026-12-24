@@ -70,7 +70,7 @@ def test_terminal_velocity_is_recovered(client):
 
 def test_outer_point_from_a_known_component(client):
     r = run(client, "outer_tracers")
-    assert r["points"] and {p["tracer"] for p in r["points"]} == {"maser", "stellar"}
+    assert r["points"] and {p["tracer"] for p in r["points"]} == {"maser"}
     for p in r["points"]:
         assert p["v_kms"] == pytest.approx(-45, abs=1.0) and 9 < p["r_kpc"] < 11.5
     assert sum("skipped" in d for d in r["details"].values()) == 2

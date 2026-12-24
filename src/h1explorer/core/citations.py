@@ -26,7 +26,6 @@ CITATIONS: dict[str, Citation] = {c.key: c for c in (
     _article("Schoenrich2010", "Schönrich et al. 2010", 'Sch{\\"o}nrich, R. and Binney, J. and Dehnen, W.', "Local kinematics and the local standard of rest", "MNRAS", 403, "1829", 2010, "Schönrich, R., Binney, J. & Dehnen, W."),
     _article("McClureGriffiths2016", "McClure-Griffiths & Dickey 2016", "McClure-Griffiths, N. M. and Dickey, J. M.", "Milky Way Kinematics. II. A Uniform Inner Galaxy H I Terminal Velocity Curve", "ApJ", 831, "124", 2016, "McClure-Griffiths, N. M. & Dickey, J. M."),
     _article("Fich1989", "Fich et al. 1989", "Fich, M. and Blitz, L. and Stark, A. A.", "The rotation curve of the Milky Way to 2 R(0)", "ApJ", 342, "272", 1989, "Fich, M., Blitz, L. & Stark, A. A."),
-    _article("Russeil2003", "Russeil 2003", "Russeil, D.", "Star-forming complexes and the spiral structure of our Galaxy", "A\\&A", 397, "133", 2003),
     _article("Xu2023", "Xu et al. 2023", "Xu, Y. and others", "What Does the Milky Way Look Like?", "ApJ", 947, "54", 2023, "Xu, Y., et al."),
     _article("Reid2019", "Reid et al. 2019", "Reid, M. J. and others", "Trigonometric Parallaxes of High-mass Star-forming Regions: Our View of the Milky Way", "ApJ", 885, "131", 2019, "Reid, M. J., et al."),
     _article("Eilers2019", "Eilers et al. 2019", "Eilers, A.-C. and Hogg, D. W. and Rix, H.-W. and Ness, M. K.", "The Circular Velocity Curve of the Milky Way from 5 to 25 kpc", "ApJ", 871, "120", 2019, "Eilers, A.-C., Hogg, D. W., Rix, H.-W. & Ness, M. K."),

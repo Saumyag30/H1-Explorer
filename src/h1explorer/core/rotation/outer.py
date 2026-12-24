@@ -5,7 +5,6 @@ Port of cells 8-11 of observation3/outer_rotation_v2.ipynb.
 
 from __future__ import annotations
 
-import csv
 from functools import lru_cache
 from pathlib import Path
 
@@ -23,17 +22,14 @@ from h1explorer.core.rotation.references import REFERENCES
 
 CATALOGUES = Path(__file__).resolve().parents[2] / "data" / "catalogues"
 VALID_L = (90.0, 270.0)
-E_VLSR_STELLAR_KMS = 3.0        # velocity error given to the Russeil (2003) complexes by the notebook
 
 
 class OuterSettings(BaseModel):
     use_masers: bool = Field(True, title="Maser parallaxes", description="Star-forming regions with VLBI parallaxes (Xu et al. 2023, Table 1). Distance = 1/parallax.")
-    use_stellar: bool = Field(True, title="Stellar distances", description="Star-forming complexes with stellar distances (Russeil 2003, Table 3).")
     beam_half_deg: float = Field(10.0, gt=0, title="Search radius (deg)", description="Catalogue objects within this angle of the pointing are used (half of the 20 deg beam).")
     match_kms: float = Field(15.0, gt=0, title="Velocity match (km/s)", description="Largest difference between an H I component and the object's catalogue velocity.")
     min_abs_vcat_kms: float = Field(15.0, ge=0, title="Skip local objects below (km/s)", description="Objects slower than this match local gas seen in every direction, and random motions dominate, so Θ would just return V0.")
     v_random_kms: float = Field(7.0, ge=0, title="Random cloud motion (km/s)", description="Assumed random motion relative to circular rotation, added in quadrature to the fit error.")
-    default_distance_error: float = Field(0.20, gt=0, title="Default distance error", description="Fraction of the distance used when the catalogue gives no error.")
     n_mc: int = Field(4000, ge=100, le=100000, title="Monte Carlo draws", description="Draws per object for the error bars.")
     seed: int = Field(1, ge=0, title="Random seed", description="The same seed gives the same error bars again.")
     allow_inner: bool = Field(False, title="Use outside l = 90 to 270", description="Also use pointings inside the solar circle's longitudes. They are flagged.")
@@ -55,24 +51,8 @@ def load_masers(path: Path = CATALOGUES / "hmsfr_masers_xu2023_table1_mrt.txt") 
                  for i, (n, a) in enumerate(zip(t["Name"], t["Alias"])))
 
 
-@lru_cache(maxsize=1)
-def _stellar_rows(path: Path = CATALOGUES / "method1_tracers.csv") -> tuple[dict, ...]:
-    with open(path, encoding="utf-8", newline="") as fh:
-        return tuple(csv.DictReader(fh))
-
-
-def load_stellar(default_error: float = 0.20) -> list[dict]:
-    out = []
-    for r in _stellar_rows():
-        d = float(r["d_kpc"])
-        out.append(dict(kind="stellar", name=r["name"], alias=r.get("ref") or "", l=float(r["l"]), b=float(r["b"]), d=d,
-                        e_d=float(r["e_d_kpc"]) if r.get("e_d_kpc") else default_error * d,
-                        vlsr=float(r["vlsr"]), e_vlsr=E_VLSR_STELLAR_KMS, arm=r.get("arm") or ""))
-    return out
-
-
 def tracers_for(s: OuterSettings) -> list[dict]:
-    return (list(load_masers()) if s.use_masers else []) + (load_stellar(s.default_distance_error) if s.use_stellar else [])
+    return list(load_masers()) if s.use_masers else []
 
 
 def _in_beam(p: PointingSpectrum, tracers: list[dict], s: OuterSettings) -> list[dict]:

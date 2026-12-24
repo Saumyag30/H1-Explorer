@@ -16,8 +16,7 @@ METHODS: dict[str, RotationMethod] = {m.key: m for m in (
                    _TANGENT_L, (25.0, 75.0), ("Clemens 1985, ApJ 295, 422",), ("Clemens1985",), "tangent", TangentSettings, run_threshold),
     RotationMethod("outer_tracers", "Outer Galaxy, catalogue distances",
                    "Takes the distance from published objects in the beam and the velocity from your H I component.",
-                   ((90.0, 270.0),), None, ("Xu et al. 2023, ApJ 947, 54, Table 1", "Russeil 2003, A&A 397, 133, Table 3",
-                                            "Fich, Blitz & Stark 1989, ApJ 342, 272"), ("Xu2023", "Russeil2003", "Fich1989"), "outer", OuterSettings, run_outer),
+                   ((90.0, 270.0),), None, ("Xu et al. 2023, ApJ 947, 54, Table 1", "Fich, Blitz & Stark 1989, ApJ 342, 272"), ("Xu2023", "Fich1989"), "outer", OuterSettings, run_outer),
 )}
 
 __all__ = ["METHODS", "REFERENCES", "MethodResult", "OuterSettings", "PointingSpectrum", "ReferenceCurve", "RotationConstants",
