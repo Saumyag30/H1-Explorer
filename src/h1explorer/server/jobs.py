@@ -37,7 +37,8 @@ class Job:
 
     def view(self) -> dict[str, Any]:
         return dict(id=self.id, step=self.step, state=self.state, progress=round(self.progress, 4),
-                    message=self.message, error=self.error, created=self.created)
+                    message=self.message, error=self.error, created=self.created,
+                    result=self.result if self.state == "done" else None)
 
 
 class JobManager:

@@ -12,7 +12,7 @@ from pydantic import BaseModel
 
 from h1explorer.core.line import velocity_axis
 from h1explorer.server import processing as P
-from h1explorer.server.deps import ApiError, need_session
+from h1explorer.server.deps import ApiError, need_session, state
 from h1explorer.server.jobs import sse_format
 
 router = APIRouter()
@@ -38,12 +38,12 @@ def _job_response(job) -> dict:
 
 @router.get("/jobs")
 def jobs(request: Request):
-    return {"jobs": need_session(request).jobs.list()}
+    return {"jobs": state(request).jobs.list()}
 
 
 @router.get("/jobs/{job_id}")
 def job(job_id: str, request: Request):
-    j = need_session(request).jobs.get(job_id)
+    j = state(request).jobs.get(job_id)
     if j is None:
         raise ApiError(404, "JOB_NOT_FOUND", f"no job {job_id}")
     return j.view()
@@ -51,7 +51,7 @@ def job(job_id: str, request: Request):
 
 @router.post("/jobs/{job_id}/cancel")
 def cancel(job_id: str, request: Request):
-    return {"cancelled": need_session(request).jobs.cancel(job_id)}
+    return {"cancelled": state(request).jobs.cancel(job_id)}
 
 
 @router.get("/events")

@@ -98,6 +98,14 @@ def _in_beam(p: PointingSpectrum, tracers: list[dict], s: OuterSettings) -> list
     return out
 
 
+def _object_row(r: np.ndarray, th: np.ndarray, tc: np.ndarray, name: str, a: dict) -> dict:
+    """One catalogue object of a point: R and Theta from its own draws (one row of the notebook's obs3_outer_results.csv)."""
+    (r50, r_lo, r_hi), (t50, t_lo, t_hi), (c50, c_lo, c_hi) = spread(r), spread(th), spread(tc)
+    t = a["tracer"]
+    return dict(name=name, r_kpc=r50, r_lo=r_lo, r_hi=r_hi, theta_kms=t50, theta_lo=t_lo, theta_hi=t_hi, theta_cat_kms=c50, theta_cat_lo=c_lo,
+                theta_cat_hi=c_hi, sep_deg=a["sep_deg"], d_kpc=t["d"], v_cat_kms=t["vlsr"], arm=t["arm"])
+
+
 def run_sets(pointings: list[PointingSpectrum], sets: list[RotationConstants], s: OuterSettings) -> list[MethodResult]:
     """One result per constants set, all from a single random stream (the notebook computes its two sets this way)."""
     rng = np.random.default_rng(s.seed)
@@ -134,7 +142,7 @@ def run_sets(pointings: list[PointingSpectrum], sets: list[RotationConstants], s
                 r, th = sample_rotation(rng, t, c["v"], np.hypot(c["v_err"], s.v_random_kms), s.n_mc, cs.r0_kpc, cs.v0_kms)
                 _, tc = sample_rotation(rng, t, t["vlsr"], np.hypot(t["e_vlsr"], s.v_random_kms), s.n_mc, cs.r0_kpc, cs.v0_kms)
                 m = min(len(r), len(tc))
-                g["samples"][k].append((r[:m], th[:m], tc[:m], g["names"][-1]))
+                g["samples"][k].append((r[:m], th[:m], tc[:m], g["names"][-1], a))
     results = []
     for k, cs in enumerate(sets):
         points = []
@@ -144,12 +152,12 @@ def run_sets(pointings: list[PointingSpectrum], sets: list[RotationConstants], s
             r, th, tc = (np.concatenate([x[j][:m] for x in parts]) for j in range(3))
             (r50, r_lo, r_hi), (t50, t_lo, t_hi), (c50, c_lo, c_hi) = spread(r), spread(th), spread(tc)
             diff = {key: (float(np.median(th - ref.theta(r))) if ref.valid_r_kpc[0] <= r50 <= ref.valid_r_kpc[1] else None) for key, ref in REFERENCES.items()}
-            objects = [dict(name=x[3], r_kpc=float(np.median(x[0])), theta_kms=float(np.median(x[1]))) for x in parts]
+            objects = [_object_row(*x) for x in parts]
             codes = [f["code"] for f in g["c"].get("flags", [])] + (["OUTSIDE_OUTER_RANGE"] if g["inner"] else [])
             p, c = g["p"], g["c"]
             points.append(dict(
                 file_id=p.file_id, l_deg=p.l_deg, b_deg=p.b_deg, method="outer_tracers", tracer=g["kind"], component=g["component"], objects=objects,
-                v_kms=float(c["v"]), v_err_kms=float(c["v_err"]), sigma_kms=float(c["sig"]), r_kpc=r50, r_lo=r_lo, r_hi=r_hi,
+                v_kms=float(c["v"]), v_err_kms=float(c["v_err"]), sigma_kms=float(c["sig"]), amp_k=float(c["amp"]), r_kpc=r50, r_lo=r_lo, r_hi=r_hi,
                 theta_kms=t50, theta_lo=t_lo, theta_hi=t_hi, theta_cat_kms=c50, theta_cat_lo=c_lo, theta_cat_hi=c_hi,
                 diff=diff, flags=codes, flagged=bool(codes), constants=cs.key))
         points.sort(key=lambda q: (q["tracer"], q["l_deg"]))

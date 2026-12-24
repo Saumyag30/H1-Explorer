@@ -10,12 +10,13 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from h1explorer.server.deps import ApiError, State, require_token
-from h1explorer.server.routes import files, learn, meta, pointing, processing, rotation, session
+from h1explorer.server.routes import demo, export, files, learn, meta, pointing, processing, rotation, session
 
 
-def create_app(token: str, web_dir: Path | None = None) -> FastAPI:
+def create_app(token: str, web_dir: Path | None = None, workspace: Path | None = None, data_dir: Path | None = None) -> FastAPI:
+    """workspace: folder for new sessions (default Documents/H1Explorer/sessions). data_dir: folder offered on the first screen."""
     app = FastAPI(title="H1 Explorer", docs_url=None, redoc_url=None, openapi_url="/api/openapi.json")
-    app.state.hi = State(token)
+    app.state.hi = State(token, workspace, data_dir)
 
     @app.exception_handler(ApiError)
     async def api_error(_: Request, exc: ApiError):
@@ -33,7 +34,7 @@ def create_app(token: str, web_dir: Path | None = None) -> FastAPI:
         return JSONResponse(status_code=500, content=dict(
             error_code="INTERNAL", message=str(exc), detail="".join(traceback.format_exception(exc)), step=None, target=None))
 
-    for module in (meta, session, files, pointing, processing, rotation, learn):
+    for module in (meta, session, files, pointing, processing, rotation, learn, export, demo):
         app.include_router(module.router, prefix="/api", dependencies=[Depends(require_token)])
 
     if web_dir is not None and web_dir.is_dir():

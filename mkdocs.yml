@@ -1,0 +1,32 @@
+site_name: H1 Explorer
+site_description: 21 cm H I analysis for small radio telescopes
+repo_url: https://github.com/Saumyag30/H1-Explorer
+theme:
+  name: mkdocs
+  highlightjs: false        # it would load from a CDN
+  nav_style: dark
+plugins: [search]
+exclude_docs: |
+  PLAN.md
+nav:
+  - Home: index.md
+  - Install: install_windows.md
+  - Guide: guide.md
+  - Demo data: demo.md
+  - Sky images: sky_textures.md
+  - Specification:
+      - Overview: spec/00_overview.md
+      - Reading files: spec/01_core_io.md
+      - Spectra: spec/02_core_spectra.md
+      - Calibration: spec/03_core_calibration.md
+      - Coordinates and LSR: spec/04_core_coords_lsr.md
+      - Hydrogen line: spec/05_core_line.md
+      - Rotation: spec/06_core_rotation.md
+      - Pipeline and export: spec/07_core_pipeline.md
+      - Server: spec/08_server_api.md
+      - App shell: spec/09_ui_shell.md
+      - App steps: spec/10_ui_steps.md
+      - Sky view: spec/11_sky_view.md
+      - Lesson: spec/12_education.md
+      - Tests and packaging: spec/13_testing_packaging_windows.md
+      - Decisions: spec/14_open_questions.md

@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { ApiFailure, get, post, streamJobEvents } from "../api/client";
+import { ApiFailure, finish, get, post, streamJobEvents } from "../api/client";
 import type { JobEvent, SessionView } from "../api/types";
 import { useApp } from "./app";
 
@@ -31,14 +31,7 @@ export const useProcess = create<ProcessState>((set, getS) => {
   };
   const spectra = async (ids?: string[]) => {
     const job = await post<JobEvent>("/spectra/run", ids ? { file_ids: ids } : {});
-    for (;;) {                                  // progress arrives over SSE; this loop only waits for the end state
-      const j = await get<JobEvent>(`/jobs/${job.id}`);
-      set((s) => ({ jobs: { ...s.jobs, [j.id]: j } }));
-      if (j.state === "done") break;
-      if (j.state === "error") throw new Error(j.error?.message ?? "spectra job failed");
-      if (j.state === "cancelled") throw new Error("cancelled");
-      await new Promise((r) => setTimeout(r, 300));
-    }
+    await finish(job, (j) => set((s) => ({ jobs: { ...s.jobs, [j.id]: j } })));
     bump();
   };
   return {
@@ -50,7 +43,7 @@ export const useProcess = create<ProcessState>((set, getS) => {
     runCalibration: () => guard("Calibrating", async () => { await post("/calibration/run"); bump(); }),
     runLine: () => guard("Extracting the line", async () => { await post("/line/run"); bump(); }),
     runAll: () => guard("Running every stage", async () => {
-      if (!useApp.getState().pointing.length) await useApp.getState().runPointing();
+      if (!useApp.getState().pointing.length || useApp.getState().pointingStale) await useApp.getState().runPointing();
       await spectra();
       await post("/calibration/run");
       await post("/line/run");

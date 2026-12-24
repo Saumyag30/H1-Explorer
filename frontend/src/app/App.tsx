@@ -12,6 +12,7 @@ import { Step1Observations } from "../steps/Step1Observations";
 import { Step2Pointing } from "../steps/Step2Pointing";
 import { Step4Processing } from "../steps/process/Step4Processing";
 import { Step5Rotation } from "../steps/rotation/Step5Rotation";
+import { Step6Export } from "../steps/export/Step6Export";
 import { PointingStrip } from "./PointingStrip";
 import { SkyBar } from "./SkyBar";
 
@@ -24,7 +25,7 @@ const STEPS: { id: StepId; label: string; ready: boolean; note?: string }[] = [
   { id: "learn", label: "21 cm line", ready: true },
   { id: "process", label: "Spectra", ready: true },
   { id: "rotation", label: "Rotation", ready: true },
-  { id: "export", label: "Export", ready: false, note: "Not built yet (milestone M5)" },
+  { id: "export", label: "Export", ready: true },
 ];
 
 /** Steps that work without an open session. */
@@ -34,7 +35,7 @@ const FREE = new Set<StepId>(["session", "learn"]);
 const DOCK = 96, HIDDEN = 24;
 export function panelWidth(step: StepId, w: number): number {
   if (step === "pointing") return Math.min(420, w - DOCK - 24);
-  if (step === "files") return Math.min(780, w * 0.56);
+  if (step === "files" || step === "export") return Math.min(780, w * 0.56);
   if (step === "process" || step === "rotation") return Math.min(1240, w * 0.68);
   return 0;
 }
@@ -93,6 +94,7 @@ export function App() {
               {step === "pointing" && <Step2Pointing />}
               {step === "process" && <Step4Processing />}
               {step === "rotation" && <Step5Rotation />}
+              {step === "export" && <Step6Export />}
             </main>
           : <button className="reopen glass" onClick={() => setOpen(true)}><Icon name="show" />Show panel</button>}
         <div className="under" style={{ left: DOCK + 16, right: open ? pw + 32 : HIDDEN }}><PointingStrip width={open ? pw : 0} /><SkyBar /></div>

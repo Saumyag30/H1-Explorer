@@ -37,6 +37,18 @@ export const get = <T,>(p: string) => api<T>("GET", p);
 export const post = <T,>(p: string, b?: unknown) => api<T>("POST", p, b ?? {});
 export const patch = <T,>(p: string, b: unknown) => api<T>("PATCH", p, b);
 
+/** Waits for a job's end and returns its result; progress is shown from the event stream. */
+export async function finish<R>(job: JobEvent, seen?: (j: JobEvent) => void): Promise<R> {
+  for (;;) {
+    const j = await get<JobEvent>(`/jobs/${job.id}`);
+    seen?.(j);
+    if (j.state === "done") return j.result as R;
+    if (j.state === "error") throw new ApiFailure({ error_code: "JOB_FAILED", message: j.error?.message ?? "the job failed", detail: j.error?.detail ?? null, step: j.step, target: null }, 500);
+    if (j.state === "cancelled") throw new ApiFailure({ error_code: "CANCELLED", message: "Cancelled", detail: null, step: j.step, target: null }, 409);
+    await new Promise((r) => setTimeout(r, 300));
+  }
+}
+
 /** Binary GET (waterfall): returns the bytes and the response headers. */
 export async function getBuffer(path: string): Promise<{ buf: ArrayBuffer; headers: Headers }> {
   const res = await fetch(`/api${path}`, { headers: { "X-HI-Token": getToken() } });

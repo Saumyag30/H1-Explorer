@@ -64,7 +64,8 @@ class RotationMethod:
     summary: str
     valid_l: tuple[tuple[float, float], ...]
     recommended_l: tuple[float, float] | None
-    references: tuple[str, ...]
+    references: tuple[str, ...]                     # shown in the app
+    citations: tuple[str, ...]                      # keys of core.citations, for provenance and the export
     settings_step: str                              # key of its settings in the session
     settings_model: type[BaseModel]
     run: Callable[[list[PointingSpectrum], RotationConstants, Any], MethodResult]

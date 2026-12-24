@@ -173,7 +173,8 @@ def run_calibration(st: State) -> CalibrationEntry:
                                spectra_settings(st).dc_mask_khz)
             break
     prov = make_provenance(calibrate_loads, settings=cs.model_dump(), inputs=dict(hot=hot_id, cold=cold_id),
-                           formula=r"G=\frac{P_{hot}-P_{cold}}{T_{hot}-T_{cold}},\; T_{rx}=\frac{P_{cold}}{G}-T_{cold},\; T=\frac{P_{on}}{G}-T_{rx}")
+                           formula=r"G=\frac{P_{hot}-P_{cold}}{T_{hot}-T_{cold}},\; T_{rx}=\frac{P_{cold}}{G}-T_{cold},\; T=\frac{P_{on}}{G}-T_{rx}",
+                           references=["SavitzkyGolay1964"])
     out = CalibrationEntry(cal, cs, hot_id, cold_id, sens, prov.model_dump(mode="json"))
     st.calibration = out
     st.stale.discard("calibration")
@@ -262,6 +263,14 @@ def rotation_settings_all(st: State) -> dict[str, dict]:
             "outer": outer_settings(st).model_dump(mode="json")}
 
 
+def pointing_spectrum(st: State, fid: str) -> PointingSpectrum:
+    r, p = st.line.get(fid), st.pointing.get(fid)
+    if r is None or p is None:
+        raise ApiError(409, "NO_LINE", "run the line step for this pointing first", step="line", target=fid)
+    dc_half = spectra_settings(st).dc_mask_khz * 1e3 / F0_HZ * C_KMS
+    return PointingSpectrum(fid, r["l_deg"], p.summary["b_deg"], r["v"], r["T_smooth"], r["usable"], r["rms_k"], r["v_dc"], dc_half, r["components"])
+
+
 def run_rotation(st: State, method: str, file_ids: list[str] | None) -> dict[str, Any]:
     m = METHODS.get(method)
     if m is None:
@@ -269,24 +278,19 @@ def run_rotation(st: State, method: str, file_ids: list[str] | None) -> dict[str
     ids = list(st.line) if file_ids is None else file_ids
     if not ids:
         raise ApiError(409, "NO_LINE", "run the line step first, and choose at least one pointing", step="line")
-    dc_half = spectra_settings(st).dc_mask_khz * 1e3 / F0_HZ * C_KMS
-    pointings = []
-    for fid in ids:
-        r, p = st.line.get(fid), st.pointing.get(fid)
-        if r is None or p is None:
-            raise ApiError(409, "NO_LINE", "run the line step for this pointing first", step="line", target=fid)
-        pointings.append(PointingSpectrum(fid, r["l_deg"], p.summary["b_deg"], r["v"], r["T_smooth"], r["usable"], r["rms_k"], r["v_dc"], dc_half, r["components"]))
+    pointings = [pointing_spectrum(st, fid) for fid in ids]
     rs = rotation_settings(st)
     ms = tangent_settings(st) if m.settings_step == "tangent" else outer_settings(st)
     res = m.run(pointings, rs.resolve(), ms)
     formula = (r"R=R_0|\sin l|,\; \Theta=\pm V_t+(V_0+\Delta V)|\sin l|" if m.settings_step == "tangent" else
                r"R^2=R_0^2+d^2\cos^2 b-2R_0 d\cos b\cos l,\; \Theta=\frac{R}{R_0}\left(\frac{v}{\sin l\cos b}+V_0\right)")
-    prov = make_provenance(m.run, settings={**rs.model_dump(), **ms.model_dump()}, inputs=dict(pointings=ids), formula=formula, references=list(m.references))
+    prov = make_provenance(m.run, settings={**rs.model_dump(), **ms.model_dump()}, inputs=dict(pointings=ids), formula=formula, references=list(m.citations))
     c = res.constants
     st.rotation = dict(
         method=method, file_ids=ids, constants=dict(key=c.key, r0_kpc=c.r0_kpc, v0_kms=c.v0_kms, lsr_peculiar_kms=c.lsr_peculiar_kms),
         points=res.points, details=res.details, flags=[f.model_dump(mode="json") for f in res.flags], provenance=prov.model_dump(mode="json"))
     st.stale.discard("rotation")
+    st.store.remember("rotation", dict(method=method, file_ids=ids))
     return st.rotation
 
 

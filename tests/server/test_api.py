@@ -171,8 +171,8 @@ def test_fs_places_exist(client):
         assert client.get("/api/fs/list", headers=H, params={"path": p["path"]}).status_code == 200
 
 
-def test_recent_sessions(client, data_dir, tmp_path, monkeypatch):
-    monkeypatch.setattr("h1explorer.server.routes.session.default_workspace", lambda n: tmp_path / n)
+def test_recent_sessions(client, data_dir, tmp_path):
+    client.app.state.hi.store.root = tmp_path
     assert client.get("/api/session/recent", headers=H).json() == []
     new_session(client, data_dir, tmp_path)                     # saved in tmp_path/ws
     (tmp_path / "broken").mkdir(); (tmp_path / "broken" / "session.json").write_text("{")

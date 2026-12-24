@@ -32,7 +32,7 @@ function Spark({ line }: { line: LineView }) {
 }
 
 export function Step5Rotation() {
-  const { view, pointing, selectedId, select, patchSettings, busy } = useApp();
+  const { view, pointing, selectedId, select, patchSettings, busy, setStep } = useApp();
   const { version, running, runAll } = useProcess();
   const R = useRotation();
   const { methods, curves, method, lines, result, left } = R;
@@ -50,16 +50,22 @@ export function Step5Rotation() {
   const m = methods.find((x) => x.key === method) ?? null;
   const eff = view?.settings_effective;
   const inner = Boolean(m?.key === "outer_tracers" && eff?.outer.allow_inner);
+  const here = view?.session.workspace_dir ?? null;
+  useEffect(() => {      // another session: go on with the method and pointings it was last run with
+    if (!here || R.session === here || !methods.length || !rows.length) return;
+    const saved = view?.session.results_index?.rotation, sm = methods.find((x) => x.key === saved?.method);
+    R.adopt(here, sm?.key ?? null, sm ? rows.filter((r) => covers(sm, r.l) && !saved!.file_ids.includes(r.id)).map((r) => r.id) : []);
+  }, [here, R.session, methods, rows]);
   useEffect(() => {      // first visit, or a session the last method cannot use: take the method that covers most pointings
-    if (!methods.length || !rows.length || (m && (rows.some((r) => covers(m, r.l)) || inner))) return;
+    if (R.session !== here || !methods.length || !rows.length || (m && (rows.some((r) => covers(m, r.l)) || inner))) return;
     const n = (k: (typeof methods)[number]) => rows.filter((r) => covers(k, r.l)).length;
     R.setMethod([...methods].sort((a, b) => n(b) - n(a))[0].key);
-  }, [methods, rows, m, inner]);
+  }, [methods, rows, m, inner, R.session, here]);
 
   const usable = useCallback((l: number) => Boolean(m && (covers(m, l) || inner)), [m, inner]);
   const ids = rows.filter((r) => usable(r.l) && !left[r.id]).map((r) => r.id);
   const settingsKey = JSON.stringify([eff?.rotation, m && eff?.[m.settings_step]]);
-  useEffect(() => { if (R.loaded) void R.run(ids); }, [R.loaded, lines, method, ids.join(","), settingsKey]);
+  useEffect(() => { if (R.loaded && R.session === here) void R.run(ids); }, [R.loaded, R.session, here, lines, method, ids.join(","), settingsKey]);
 
   const c = result?.constants, r0 = c?.r0_kpc ?? 8.5;
   const same = curves.find((k) => k.constants === c?.key);
@@ -124,7 +130,7 @@ export function Step5Rotation() {
 
   return (
     <div aria-busy={R.busy}>
-      {head()}
+      {head(<button className="primary" disabled={!result?.points.length} onClick={() => setStep("export")}>Export</button>)}
       <div className="methods" role="radiogroup" aria-label="Method">
         {methods.map((x) => { const n = rows.filter((r) => covers(x, r.l)).length; return (
           <button key={x.key} role="radio" aria-checked={x.key === m.key} className={x.key === m.key ? "on" : undefined} disabled={!n && !(x.key === "outer_tracers" && eff.outer.allow_inner)} onClick={() => R.setMethod(x.key)}>

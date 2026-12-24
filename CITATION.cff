@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use H1 Explorer, please cite it, and the papers listed in the references.bib of your export."
+title: H1 Explorer
+abstract: "Interactive, step-by-step analysis of 21 cm neutral-hydrogen observations from small radio telescopes."
+type: software
+version: 0.1.0
+license: MIT
+repository-code: "https://github.com/Saumyag30/H1-Explorer"
+authors:
+  - name: "H1 Explorer contributors"

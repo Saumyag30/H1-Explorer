@@ -3,6 +3,7 @@ import type { Data } from "plotly.js-cartesian-dist-min";
 import type { FileEntry, PointingResult, Role } from "../api/types";
 import { FlagList } from "../components/FlagList";
 import { fileName, obsTitle, utcTime } from "../components/names";
+import { FolderPicker } from "../components/FolderPicker";
 import { Popup } from "../components/Popup";
 import { PlotPanel } from "../plots/PlotPanel";
 import { useApp } from "../store/app";
@@ -12,7 +13,8 @@ const ROLE_COLOUR: Record<string, string> = { sky: "#e6ebf5", hot: "#f97316", co
 const receiver = (f: FileEntry) => `${(f.header.center_freq / 1e6).toFixed(4)} MHz centre, ${(f.header.sample_rate / 1e6).toFixed(3)} MS/s, ${f.header.bits} bit`;
 
 export function Step1Observations() {
-  const { view, selectedId, select, patchFile, busy, pointing, setStep } = useApp();
+  const { view, selectedId, select, patchFile, busy, pointing, setStep, relink } = useApp();
+  const [finding, setFinding] = useState(false);
   const [flagsFor, setFlagsFor] = useState<FileEntry | null>(null);
   const files = useMemo(() => [...(view?.session.files ?? [])].sort((a, b) => a.header.start_time.localeCompare(b.header.start_time)), [view]);
   const sel = view?.session.settings.observations;
@@ -38,6 +40,8 @@ export function Step1Observations() {
         <p>{day}: {nCount("sky")} sky, {nCount("hot")} hot, {nCount("cold")} cold{nCount("excluded") ? `, ${nCount("excluded")} left out` : ""}{nCount("unknown") ? `, ${nCount("unknown")} unknown` : ""}.
           {setups.size === 1 && files[0] ? ` All at ${receiver(files[0])}.` : ""}</p></div>
         <button className="primary" onClick={() => setStep("pointing")}>See them on the sky</button></header>
+      {view.missing_files.length > 0 && <div className="stale" role="alert"><span>{view.missing_files.length === files.length ? "The recordings are" : `${view.missing_files.length} recordings are`} no longer where this session left them. If you moved them, show me the folder.</span><button disabled={!!busy} onClick={() => setFinding(true)}>Find them</button></div>}
+      {finding && <FolderPicker start="" onClose={() => setFinding(false)} onPick={(l) => { setFinding(false); void relink(l.path); }} />}
       <section>
         <PlotPanel data={timeline} height={190} layout={{ margin: { l: 70, r: 16, t: 8, b: 36 }, xaxis: { type: "date", title: { text: "UTC" }, gridcolor: "rgba(255,255,255,.09)" }, yaxis: { gridcolor: "rgba(255,255,255,.09)", categoryorder: "array", categoryarray: ["unknown", "excluded", "cold", "hot", "sky"] }, showlegend: false }}
           onPointClick={(id) => typeof id === "string" && select(id)} />

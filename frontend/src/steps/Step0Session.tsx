@@ -10,11 +10,12 @@ interface ConstantInfo { key: string; r0_kpc: number; v0_kms: number; source: st
 interface Recent { path: string; name: string; data_dir: string; n_files: number; modified: number }
 
 export function Step0Session() {
-  const { newSession, openSession, busy, view, setStep } = useApp();
+  const { newSession, openSession, tryDemo, busy, view, setStep } = useApp();
   const [listing, setListing] = useState<FsList | null>(null);
   const [picking, setPicking] = useState(false);
   const [profiles, setProfiles] = useState<ProfileInfo[]>([]);
   const [consts, setConsts] = useState<ConstantInfo[]>([]);
+  const [demo, setDemo] = useState<{ folder: string; files: number; size_bytes: number } | null>(null);
   const [recent, setRecent] = useState<Recent[]>([]);
   const [profile, setProfile] = useState("horn_rsp1b_patiala");
   const [constants, setConstants] = useState("clemens85");
@@ -25,7 +26,11 @@ export function Step0Session() {
 
   useEffect(() => {
     get<ProfileInfo[]>("/profiles").then(setProfiles).catch(() => undefined);
-    get<{ constants: ConstantInfo[] }>("/health").then((h) => setConsts(h.constants)).catch(() => undefined);
+    get<{ constants: ConstantInfo[]; data_dir: string | null }>("/health").then((h) => {
+      setConsts(h.constants);
+      if (h.data_dir) void get<FsList>(`/fs/list?path=${encodeURIComponent(h.data_dir)}`).then((l) => l.files.length && setListing(l));     // started with --data
+    }).catch(() => undefined);
+    get<{ folder: string; files: number; size_bytes: number }>("/demo").then(setDemo).catch(() => undefined);
     get<Recent[]>("/session/recent").then(setRecent).catch(() => undefined);
   }, []);
   const note = consts.find((c) => c.key === constants);
@@ -46,6 +51,8 @@ export function Step0Session() {
           {recent.length > 0 && <div className="recent"><h3>Recent sessions</h3>
             <ul>{recent.slice(0, 4).map((r) => <li key={r.path}><button disabled={!!busy} onClick={() => openSession(r.path)}><b>{r.name}</b>
               <small>{r.n_files} recordings, {new Date(r.modified * 1000).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</small></button></li>)}</ul></div>}
+          {demo && <div className="demo"><button className="big" disabled={!!busy} onClick={() => void tryDemo()}>Try demo data</button>
+            <p className="help">No recordings yet? This makes {demo.files} artificial ones with known answers, {Math.round(demo.size_bytes / 1e6)} MB, in <span className="path">{demo.folder}</span></p></div>}
           <details><summary>Open a session file</summary>
             <form className="pathbar" onSubmit={(e) => { e.preventDefault(); void openSession(sessionPath.trim().replace(/^"|"$/g, "")); }}>
               <input value={sessionPath} onChange={(e) => setSessionPath(e.target.value)} aria-label="session.json path" placeholder="Path to session.json" />

@@ -30,3 +30,42 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run check-offline
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the wheel with the front end inside
+        working-directory: .
+        run: python -m pip install build && python -m build --wheel
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheel
+          path: dist/*.whl
+  windows-install:
+    # The milestone of spec 13: a machine without the repository's tools installs the wheel and gets from raw data to an export.
+    needs: frontend
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheel
+          path: dist
+      - name: Install as in docs/install_windows.md
+        run: |
+          py -3.12 -m venv "$env:USERPROFILE\h1explorer-env"
+          & "$env:USERPROFILE\h1explorer-env\Scripts\python.exe" -m pip install (Get-Item dist\*.whl).FullName
+      - run: python tools/smoke_test.py "$env:USERPROFILE\h1explorer-env\Scripts\h1explorer.exe"
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "mkdocs>=1.6,<2"
+      - run: mkdocs build --strict

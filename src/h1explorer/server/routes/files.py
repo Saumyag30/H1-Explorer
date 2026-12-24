@@ -7,6 +7,7 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
 from h1explorer.core.io.scan import READERS
+from h1explorer.core.pipeline import downstream
 from h1explorer.server.deps import ApiError, need_session
 
 router = APIRouter(prefix="/files")
@@ -33,7 +34,7 @@ def patch_file(file_id: str, body: FilePatch, request: Request):
     except KeyError:
         raise ApiError(404, "FILE_NOT_FOUND", f"no file {file_id}", step="observations", target=file_id)
     st.pointing.pop(file_id, None)
-    st.stale |= {"pointing"}
+    st.stale |= {"pointing", *downstream("pointing")}
     return {"file": e.model_dump(mode="json"), "selection": st.store.session.settings["observations"]}
 
 
