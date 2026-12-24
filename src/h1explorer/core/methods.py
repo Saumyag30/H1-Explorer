@@ -247,6 +247,11 @@ def write_methods(i: MethodsInput) -> MethodsText:
     for g in groups:
         P.append(f"### {MODELS[g][0]}")
         P.append("\n".join(["| Setting | Value | Where it comes from | What it does |", "| --- | --- | --- | --- |", *_setting_rows(i, g)]))
+    P.append("## Acknowledgements")
+    if "Russeil2003" in t.keys:
+        para("This research has made use of the VizieR catalogue access tool, CDS, Strasbourg, France (DOI: 10.26093/cds/vizier).")
+    para("If you publish the sky map: its background is from the HI4PI survey (HI4PI Collaboration 2016, A&A 594, A116).",
+         "The Parkes Radio Telescope is part of the Australia Telescope National Facility, managed by CSIRO. The EBHIS data are from the 100-m telescope of the MPIfR at Effelsberg, funded by the DFG under grants KE757/7-1 to 7-3.")
     P.append("## References")
     P.append("\n".join(f"- {CITATIONS[k].full}" for k in t.keys))
     return MethodsText("\n\n".join(P) + "\n", t.keys)

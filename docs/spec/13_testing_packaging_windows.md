@@ -55,4 +55,4 @@ LICENSE (MIT, to confirm), THIRD_PARTY.md listing every bundled asset and its li
 - `tests/conftest.py` makes any connection to another machine fail the test that opens it.
 - Demo recordings hold nine blocks of 2^20 samples (3.93 s of the nominal 4 s), 302 MB in all.
 - Not done: Playwright in CI, the performance benchmark, the Windows installer (phase 2), the version tag and the PyPI release.
-- Before PyPI: confirm the redistribution terms of the HI4PI image and of the VizieR table (open points in `THIRD_PARTY.md`).
+- PyPI: `.github/workflows/release.yml` publishes a tagged version after the owner approves it (`docs/releasing.md`). The terms of the bundled data were checked on 2026-12-24; one open point, on the Russeil 2003 table, is in `THIRD_PARTY.md`.
