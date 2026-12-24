@@ -35,3 +35,11 @@ Writes into `<workspace>/exports/<timestamp>/`:
 ## 6. Tests
 - Changing baseline_order marks line and rotation stale but not spectra.
 - Same session.json on a second machine gives identical CSVs.
+
+## 7. As built (M5)
+- `summary.csv` has the columns of `run_analysis.py` plus `flags`. Its edge, R and Theta columns use the session's tangent-point settings with the fitted edge, whichever method was run last, and are empty outside that method's range (quadrants I and IV, |b| < 10 deg).
+- `outer_objects.csv` has the columns of `obs3_outer_results.csv` for the constants chosen in the session; the notebook wrote two constant sets side by side.
+- Results older than their settings cannot be exported, because the methods text describes the current settings.
+- The last rotation method and its pointings are kept in the session (`results_index`), so a reopened session gives the same tables. Tables hold no paths and no export date.
+- Relinking accepts a recording with the same name, start time and length, and keeps its id.
+- The optional HTML report is not built.

@@ -30,8 +30,9 @@ def galactic_to_icrs_matrix() -> list[list[float]]:
 
 
 @router.get("/health")
-def health():
-    return {"version": __version__, "offline": True, "iers_last_mjd": iers_last_mjd(),
+def health(request: Request):
+    start = request.app.state.hi.data_dir
+    return {"data_dir": str(start) if start else None, "version": __version__, "offline": True, "iers_last_mjd": iers_last_mjd(),
             "galactic_to_icrs": galactic_to_icrs_matrix(), "readers": sorted(READERS),
             "constants": [{"key": k, "r0_kpc": v[0], "v0_kms": v[1], "source": GALACTIC_CONSTANT_SOURCES[k]}
                           for k, v in GALACTIC_CONSTANTS.items()]}

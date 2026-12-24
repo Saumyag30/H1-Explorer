@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import secrets
+from pathlib import Path
 from typing import Any
 
 from fastapi import HTTPException, Request
@@ -19,9 +20,10 @@ class ApiError(Exception):
 
 
 class State:
-    def __init__(self, token: str) -> None:
+    def __init__(self, token: str, workspace: Path | None = None, data_dir: Path | None = None) -> None:
         self.token = token
-        self.store = SessionStore()
+        self.data_dir = data_dir
+        self.store = SessionStore(workspace)
         self.jobs = JobManager()
         self.pointing: dict[str, PointingResult] = {}
         self.spectra: dict[str, Any] = {}        # file id -> processing.SpectraEntry

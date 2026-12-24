@@ -32,7 +32,7 @@ EMPTY = np.zeros(1)
 
 
 def outer_pointing(i, l, b, comps):
-    return PointingSpectrum(str(i), l, b, EMPTY, EMPTY, EMPTY > 0, 1.0, 0.0, 1.0, [dict(v=v, v_err=e, sig=s, flags=[]) for v, e, s in comps])
+    return PointingSpectrum(str(i), l, b, EMPTY, EMPTY, EMPTY > 0, 1.0, 0.0, 1.0, [dict(v=v, v_err=e, sig=s, amp=1.0, flags=[]) for v, e, s in comps])
 
 
 def edge_spectrum(sgn, vt, width, seed, l=50.0, v_dc=150.0, dv=0.25):

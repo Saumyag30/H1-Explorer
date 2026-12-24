@@ -11,7 +11,7 @@ export interface FileEntry {
 export interface Selection { hot_id: string | null; cold_id: string | null; hot_candidates: string[]; cold_candidates: string[]; flags: Flag[] }
 export interface Session {
   schema_version: number; app_version: string; data_dir: string; workspace_dir: string;
-  profile: Record<string, any>; files: FileEntry[]; settings: Record<string, any>;
+  profile: Record<string, any>; files: FileEntry[]; settings: Record<string, any>; results_index: { rotation?: { method: string; file_ids: string[] } };
 }
 export interface SessionView {
   session: Session; settings_schemas: Record<string, JsonSchema>; stale: string[];
@@ -36,7 +36,7 @@ export interface SkyContext { time: string; bodies: PointingResult["bodies"]; ga
 export interface FsList { path: string; parent: string | null; dirs: { name: string; path: string }[]; files: { name: string; path: string; size: number }[] }
 export interface ApiErrorBody { error_code: string; message: string; detail: string | null; step: string | null; target: string | null }
 
-export interface JobEvent { id: string; step: string; state: "queued" | "running" | "done" | "error" | "cancelled"; progress: number; message: string; error: { message: string; detail: string | null } | null }
+export interface JobEvent { id: string; step: string; state: "queued" | "running" | "done" | "error" | "cancelled"; progress: number; message: string; error: { message: string; detail: string | null } | null; result?: any }
 export interface SpectraAverage {
   file_id: string; freqs_hz: number[]; power: (number | null)[]; center_freq: number; sample_rate: number; times_s: number[]; cache_hit: boolean; stale: boolean;
   masks: { edge_ok: boolean[]; dc_ok: boolean[]; spur_ok: boolean[]; usable: boolean[] };
@@ -70,6 +70,7 @@ export interface RotationPoint {
   v_kms: number; v_err_kms: number; sigma_kms: number | null; r_kpc: number; r_lo: number; r_hi: number; theta_kms: number; theta_lo: number; theta_hi: number;
   theta_cat_kms: number | null; theta_cat_lo: number | null; theta_cat_hi: number | null; diff: Record<string, number | null>; flags: string[]; flagged: boolean; constants: string;
 }
+export interface ExportOptions { outputs: { key: string; file: string; about: string; missing: string | null }[]; stale: string[]; folder: string }
 export interface CatalogueObject { name: string; kind: "maser" | "stellar"; l_deg: number; b_deg: number; d_kpc: number; v_cat_kms: number; arm: string; sep_deg: number; component: number | null; unused: string | null }
 export interface RotationDetail {
   skipped?: string; level_k?: number; sign?: 1 | -1; edge_threshold?: number | null; window?: [number, number] | null;

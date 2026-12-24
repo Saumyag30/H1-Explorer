@@ -1,17 +1,20 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "h1explorer"
-version = "0.0.1"
+dynamic = ["version"]
 description = "Interactive, step-by-step 21 cm H I analysis app for small radio telescopes"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
 requires-python = ">=3.11"
 dependencies = [
     "numpy",
     "scipy",
+    "matplotlib>=3.8",
+    "pillow",
     "astropy",
     "astropy-iers-data",
     "pydantic>=2",
@@ -20,11 +23,18 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest", "httpx", "astropy-healpix", "pillow", "tifffile"]
-tools = ["astropy-healpix", "pillow"]    # tools/build_sky_textures.py
+dev = ["pytest", "httpx", "astropy-healpix", "tifffile"]
+tools = ["astropy-healpix"]    # tools/build_sky_textures.py
+docs = ["mkdocs>=1.6,<2"]
+
+[project.urls]
+Source = "https://github.com/Saumyag30/H1-Explorer"
 
 [project.scripts]
 h1explorer = "h1explorer.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "h1explorer.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -15,7 +15,6 @@ from h1explorer.core.components import ComponentSettings
 from h1explorer.core.line import LineSettings
 from h1explorer.core.pointing import PointingSettings
 from h1explorer.core.rotation import OuterSettings, RotationSettings, TangentSettings
-from h1explorer.core.session import default_workspace
 from h1explorer.core.spectra import SpectraSettings
 from h1explorer.server.deps import ApiError, need_session, state
 
@@ -87,10 +86,25 @@ def open_(body: OpenSession, request: Request):
     return _view(st)
 
 
+class Relink(BaseModel):
+    data_dir: str
+
+
+@router.post("/relink")
+def relink(body: Relink, request: Request):
+    """The recordings moved: find them by name, start time and length in another folder."""
+    st = need_session(request)
+    try:
+        still = st.store.relink(body.data_dir)
+    except FileNotFoundError as e:
+        raise ApiError(404, "FOLDER_NOT_FOUND", str(e))
+    return {**_view(st), "still_missing": still}
+
+
 @router.get("/recent")
-def recent():
-    """Sessions saved in the default workspace, newest first. Unreadable files are left out."""
-    root = default_workspace("x").parent
+def recent(request: Request):
+    """Sessions saved in the workspace folder, newest first. Unreadable files are left out."""
+    root = state(request).store.root
     out = []
     for p in root.glob("*/session.json") if root.is_dir() else []:
         try:

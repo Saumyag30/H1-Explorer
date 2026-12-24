@@ -49,3 +49,10 @@ Phase 2 (after M5, optional): one-click Windows installer.
 
 ## 6. Open-source release checklist (M5)
 LICENSE (MIT, to confirm), THIRD_PARTY.md listing every bundled asset and its licence, CITATION.cff, CONTRIBUTING.md, code of conduct, docs site (MkDocs, built offline into the repo), example screenshots, issue templates, version tag, PyPI release.
+
+## 7. As built (M5)
+- CI builds the wheel with the front end inside, installs it on a fresh Windows runner as in `docs/install_windows.md`, and runs `tools/smoke_test.py` from demo data to an export in a path with spaces.
+- `tests/conftest.py` makes any connection to another machine fail the test that opens it.
+- Demo recordings hold nine blocks of 2^20 samples (3.93 s of the nominal 4 s), 302 MB in all.
+- Not done: Playwright in CI, the performance benchmark, the Windows installer (phase 2), the version tag and the PyPI release.
+- Before PyPI: confirm the redistribution terms of the HI4PI image and of the VizieR table (open points in `THIRD_PARTY.md`).

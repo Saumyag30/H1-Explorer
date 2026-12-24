@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import { ApiFailure, get, patch, post } from "../api/client";
-import type { FileEntry, PointingResult, Selection, SessionView, SkyContext } from "../api/types";
+import { ApiFailure, finish, get, patch, post } from "../api/client";
+import type { FileEntry, JobEvent, PointingResult, Selection, SessionView, SkyContext } from "../api/types";
 
 export type StepId = "session" | "files" | "pointing" | "learn" | "process" | "rotation" | "export";
 
@@ -17,6 +17,8 @@ interface AppState {
   clearError: () => void;
   newSession: (body: Record<string, unknown>) => Promise<void>;
   openSession: (path: string) => Promise<void>;
+  tryDemo: () => Promise<void>;
+  relink: (dataDir: string) => Promise<void>;
   restore: () => Promise<void>;
   patchFile: (id: string, body: Record<string, unknown>) => Promise<void>;
   patchSettings: (step: string, values: Record<string, unknown>) => Promise<void>;
@@ -64,6 +66,17 @@ export const useApp = create<AppState>((set, getS) => {
       });
       if (!getS().error) await getS().runPointing();
     },
+    /** Makes the artificial recordings (kept if they exist) and opens them as a session. */
+    tryDemo: async () => {
+      let folder = "";
+      await guard("Making demo recordings", async () => { folder = (await finish<{ folder: string }>(await post<JobEvent>("/demo"))).folder; });
+      if (folder) await getS().newSession({ data_dir: folder, name: "Demo" });
+    },
+    relink: (data_dir) => guard("Looking for the recordings", async () => {
+      const v = await post<SessionView & { still_missing: string[] }>("/session/relink", { data_dir });
+      apply(v);
+      if (v.still_missing.length) set({ error: { message: `${v.still_missing.length} recordings are not in that folder`, detail: v.still_missing.join("\n") } });
+    }),
     /** After a page reload the server still holds the session; pick it up again silently. */
     restore: async () => {
       if (getS().view) return;

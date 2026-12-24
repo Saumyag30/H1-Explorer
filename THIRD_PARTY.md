@@ -23,7 +23,7 @@ Made from the files named below with `tools/build_sky_textures.py` (plate carree
 - `method1_tracers.csv`: the 201 star-forming complexes with a stellar distance from Table 3 of Russeil 2003, A&A 397, 133, taken from VizieR J/A+A/397/133 (doi:10.26093/cds/vizier.33970133). Changes: only name, l, b, distance, distance error and velocity are kept. This research has made use of the VizieR catalogue access tool, CDS, Strasbourg. **Open point for the maintainers:** VizieR points to https://cds.unistra.fr/vizier-org/licences_vizier.html for the terms; that page could not be read when this file was added, so check it before a public release.
 
 ## Libraries
-Front end and Python dependencies keep their own licences (see `package-lock.json` and `pyproject.toml`); Plotly (MIT), KaTeX (MIT, with its fonts), three.js (MIT), React (MIT), astropy (BSD-3), numpy and scipy (BSD-3), FastAPI (MIT).
+Front end and Python dependencies keep their own licences (see `package-lock.json` and `pyproject.toml`); Plotly (MIT), KaTeX (MIT, with its fonts), three.js (MIT), React (MIT), astropy (BSD-3), numpy and scipy (BSD-3), matplotlib (its own BSD-style licence), Pillow (MIT-CMU), FastAPI (MIT).
 
 ## Fonts (bundled by the front-end build from the `@fontsource` packages)
 - Jost (Jost* Project Authors), IBM Plex Sans and IBM Plex Mono (IBM Corp.): SIL Open Font License 1.1.
