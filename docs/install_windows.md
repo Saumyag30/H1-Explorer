@@ -12,13 +12,13 @@ Open PowerShell and make a folder of its own for the app:
 py -3.12 -m venv "$env:USERPROFILE\h1explorer-env"
 ```
 
-Then install it. Version 0.1.0 is not on PyPI yet, so give the path of the wheel file (`h1explorer-0.1.0-py3-none-any.whl`):
+Then install it from [PyPI](https://pypi.org/project/h1explorer/):
 
 ```
-& "$env:USERPROFILE\h1explorer-env\Scripts\python.exe" -m pip install "C:\path\to\h1explorer-0.1.0-py3-none-any.whl"
+& "$env:USERPROFILE\h1explorer-env\Scripts\python.exe" -m pip install h1explorer
 ```
 
-After the first PyPI release, `h1explorer` in place of the path will do. You do not need Node or Git.
+You do not need Node or Git.
 
 ## 3. Start
 Save [start_h1explorer.bat](start_h1explorer.bat) to your Desktop and double-click it. A black window opens, then the app in your browser. Keep the window open while you work; closing it stops the app.
@@ -34,7 +34,7 @@ From PowerShell: `& "$env:USERPROFILE\h1explorer-env\Scripts\h1explorer.exe"`. U
 | `demo FOLDER` | writes the [demo recordings](demo.md) |
 
 ## Update or remove
-Install a newer wheel with the same command. To remove the app, delete the `h1explorer-env` folder. Your sessions stay in `Documents\H1Explorer`.
+To update, run the same command with `--upgrade` after `install`. To remove the app, delete the `h1explorer-env` folder. Your sessions stay in `Documents\H1Explorer`.
 
 ## If something goes wrong
 - **"py is not recognized"**: install Python again and tick "Add python.exe to PATH".

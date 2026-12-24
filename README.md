@@ -14,7 +14,12 @@ An interactive, step-by-step app for analysing 21 cm neutral-hydrogen (H I) obse
 No telescope yet? "Try demo data" on the first screen makes artificial recordings with known answers.
 
 ## Install
-See [docs/install_windows.md](https://github.com/Saumyag30/H1-Explorer/blob/main/docs/install_windows.md), then the [user guide](https://github.com/Saumyag30/H1-Explorer/blob/main/docs/guide.md). Version 0.1.0 is not on PyPI yet.
+With Python 3.11 or newer, in an environment of its own:
+```
+python -m pip install h1explorer
+h1explorer
+```
+New to Python? Follow the [Windows instructions](https://github.com/Saumyag30/H1-Explorer/blob/main/docs/install_windows.md). Then see the [user guide](https://github.com/Saumyag30/H1-Explorer/blob/main/docs/guide.md).
 
 Design goals: transparent (every number shows its formula and inputs), flexible (every setting visible and editable), offline, local data only, Windows first.
 
