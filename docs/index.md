@@ -2,7 +2,9 @@
 
 H1 Explorer takes recordings of the 21 cm line of neutral hydrogen, made with a small radio telescope, and leads you step by step to calibrated spectra and a rotation curve of the Milky Way. It runs on your own computer, needs no internet, and never changes your recordings.
 
-![The first screen](img/home.jpg)
+[![Moving preview of the H1 Explorer film](media/h1_explorer_opener.webp)](media/h1_explorer_opener.mp4)
+
+[Watch the film with sound](media/h1_explorer_opener.mp4) (43 seconds)
 
 - [Install it on Windows](install_windows.md)
 - [User guide](guide.md): the steps from a folder of recordings to an export
