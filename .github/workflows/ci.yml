@@ -60,6 +60,14 @@ jobs:
           py -3.12 -m venv "$env:USERPROFILE\h1explorer-env"
           & "$env:USERPROFILE\h1explorer-env\Scripts\python.exe" -m pip install (Get-Item dist\*.whl).FullName
       - run: python tools/smoke_test.py "$env:USERPROFILE\h1explorer-env\Scripts\h1explorer.exe"
+      - name: The desktop icon starts the installed app
+        run: |
+          & "$env:USERPROFILE\h1explorer-env\Scripts\h1explorer.exe" shortcut
+          if ($LASTEXITCODE) { exit 1 }
+          $s = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('Desktop'))\H1 Explorer.lnk")
+          "$($s.TargetPath) | $($s.IconLocation)"
+          if ($s.TargetPath -ne "$env:USERPROFILE\h1explorer-env\Scripts\h1explorer.exe") { throw "wrong target" }
+          if (-not (Test-Path ($s.IconLocation -replace ',\d+$', ''))) { throw "icon file missing" }
   docs:
     runs-on: ubuntu-latest
     steps:

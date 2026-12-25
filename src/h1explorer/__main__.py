@@ -49,11 +49,21 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--port", type=int, default=0, help="default: a free port")
     ap.add_argument("--workspace", type=Path, help="folder for new sessions (default: Documents/H1Explorer/sessions)")
     ap.add_argument("--data", type=Path, help="folder with recordings to offer on the first screen")
-    demo = ap.add_subparsers(dest="command", metavar="demo").add_parser("demo", help="write artificial recordings with known answers (about 300 MB)")
+    commands = ap.add_subparsers(dest="command", metavar="demo | shortcut")
+    demo = commands.add_parser("demo", help="write artificial recordings with known answers (about 300 MB)")
     demo.add_argument("folder", type=Path, help="where to write them")
+    commands.add_parser("shortcut", help="put an H1 Explorer icon on the Windows desktop")
     args = ap.parse_args(argv)
     if args.command == "demo":
         make_demo(args.folder)
+        return
+    if args.command == "shortcut":
+        from h1explorer.shortcut import make_shortcut
+
+        try:
+            print(f"The icon is ready: {make_shortcut()}\nDouble-click it to start H1 Explorer.")
+        except OSError as e:
+            ap.error(str(e))
         return
     if args.data and not args.data.is_dir():
         ap.error(f"data folder not found: {args.data}")

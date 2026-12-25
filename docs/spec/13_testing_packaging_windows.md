@@ -22,7 +22,7 @@ CI: GitHub Actions on windows-latest (primary) and ubuntu-latest. Python 3.11 an
 ## 3. Packaging
 Phase 1 (M5): Python package.
 - `pip install h1explorer` (wheel contains the built front end in `h1explorer/web/` and all data assets). Then `h1explorer` opens the browser.
-- Windows instructions: install Python 3.12 from python.org (tick "Add to PATH"), `py -m venv %USERPROFILE%\h1explorer-env`, activate, `pip install h1explorer`. A `start_h1explorer.bat` in the docs.
+- Windows instructions: install Python 3.12 from python.org (tick "Add to PATH"), `py -m venv %USERPROFILE%\h1explorer-env`, activate, `pip install h1explorer`. Then `h1explorer shortcut` for the desktop icon (0.1.1).
 - Users never need Node; only developers do.
 Phase 2 (after M5, optional): one-click Windows installer.
 - PyInstaller one-folder build of the server plus web assets, wrapped by Inno Setup into `H1Explorer-Setup.exe`; Start menu shortcut launches the server and the default browser. Unsigned at first, so Windows SmartScreen will warn; code signing is a later decision.
@@ -54,5 +54,6 @@ LICENSE (MIT, to confirm), THIRD_PARTY.md listing every bundled asset and its li
 - CI builds the wheel with the front end inside, installs it on a fresh Windows runner as in `docs/install_windows.md`, and runs `tools/smoke_test.py` from demo data to an export in a path with spaces.
 - `tests/conftest.py` makes any connection to another machine fail the test that opens it.
 - Demo recordings hold nine blocks of 2^20 samples (3.93 s of the nominal 4 s), 302 MB in all.
+- Desktop icon (0.1.1): `h1explorer shortcut` writes "H1 Explorer.lnk" to the Windows desktop; CI makes it on Windows and reads it back.
 - Not done: Playwright in CI, the performance benchmark, the Windows installer (phase 2).
 - Version 0.1.0 was published on PyPI on 2026-12-24. `.github/workflows/release.yml` publishes a tagged version after the owner approves it (`docs/releasing.md`). The terms of the bundled data were checked on 2026-12-24; the Russeil 2003 table is left out of 0.1.0, because neither VizieR nor A&A says whether an extract may be redistributed in a package, and permission was asked for. To bring it back, revert the commit "Leave the Russeil 2003 table out of 0.1.0".

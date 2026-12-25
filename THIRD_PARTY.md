@@ -11,6 +11,9 @@ Made from the files named below with `tools/build_sky_textures.py` (plate carree
 - Licence: **CC BY-SA 3.0 IGO**. `milkyway.jpg` is a resampled and re-encoded adaptation, so it keeps that licence (attribution, share-alike, indication of changes). It is not covered by the MIT licence of the code.
 - Changes: resampled from 4000 x 2000 to 4096 x 2048 and JPEG re-encoded.
 
+### `docs/media/h1_explorer_opener.*` : the film (in the repository, not in the package)
+- Contains `milkyway.jpg` and `hi4pi.png` (cropped, moved and recoloured in brightness), so the film is shared under **CC BY-SA 3.0 IGO**, with the credits of both images below and above. The hydrogen image keeps the terms given under `hi4pi.png`. Music and animation were made for this project.
+
 ### `hi4pi.png` : H I column density
 - Source: HI4PI N_HI map, HEALPix (NSIDE 1024), file `NHI_HPX.fits` from the NASA LAMBDA page https://lambda.gsfc.nasa.gov/product/foreground/fg_hi4pi_get.html (same data as CDS J/A+A/594/A116).
 - Citation: HI4PI Collaboration et al. 2016, A&A 594, A116.

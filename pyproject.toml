@@ -40,7 +40,7 @@ version = { attr = "h1explorer.__version__" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-h1explorer = ["data/profiles/*.toml", "data/catalogues/*", "web/*", "web/assets/*", "web/sky/*"]
+h1explorer = ["data/profiles/*.toml", "data/catalogues/*", "data/icons/*", "web/*", "web/assets/*", "web/sky/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
